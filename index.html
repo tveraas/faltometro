@@ -115,9 +115,12 @@
     display:flex; align-items:flex-end; justify-content:center;
   }
   .overlay.hidden{display:none;}
+  body.locked{position:fixed; left:0; right:0; width:100%; overflow:hidden;}
+  .overlay{overscroll-behavior:contain;}
   .sheet{
     background:var(--paper); width:100%; max-width:480px; border-radius:22px 22px 0 0;
     padding:20px 20px calc(40px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto;
+    overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
   }
   .sheet-handle{
     width:100%; height:26px; display:flex; align-items:center; justify-content:center;
@@ -127,13 +130,27 @@
   .sheet h2{font-size:20px; margin-bottom:14px;}
 
   label{display:block; font-size:13px; color:var(--ink-soft); margin:14px 0 6px;}
-  input[type=text], input[type=number], input[type=date], select{
+  input[type=text], input[type=number], input[type=date], input[type=time], select{
     width:100%; border:1px solid var(--line); background:var(--card); border-radius:10px;
     padding:11px 12px; font-size:15px; font-family:'Work Sans',sans-serif; color:var(--ink);
   }
+  input[type=date], input[type=time], select{
+    -webkit-appearance:none; appearance:none; display:block; margin:0;
+    height:46px; min-width:0; line-height:1.2; text-align:left;
+  }
+  input[type=date]::-webkit-date-and-time-value,
+  input[type=time]::-webkit-date-and-time-value{text-align:left; margin:0; min-height:1.2em;}
+  select{
+    padding-right:34px; background-repeat:no-repeat; background-position:right 12px center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234B5768' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
   input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px;}
-  .row{display:flex; gap:10px;}
-  .row > div{flex:1;}
+  .row{display:flex; gap:10px; align-items:stretch;}
+  .row > div{flex:1; min-width:0;}
+  .holiday-pill{
+    display:inline-block; margin-top:6px; padding:3px 10px; border-radius:20px;
+    background:var(--warn-bg); color:var(--warn); font-size:12px; font-weight:600;
+  }
 
   .day-schedule{display:flex; flex-direction:column; gap:4px;}
   .day-schedule-row{
@@ -143,7 +160,7 @@
   .day-schedule-row:last-child{border-bottom:none;}
   .day-check{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--ink);}
   .day-check input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent);}
-  .day-schedule-row input[type=time]{width:110px; padding:7px 8px; font-size:13.5px;}
+  .day-schedule-row input[type=time]{width:110px; height:38px; padding:7px 8px; font-size:13.5px;}
   .history-toggle{width:100%; margin:18px 0 12px;}
 
   .sheet-actions{display:flex; gap:10px; margin-top:22px;}
@@ -286,6 +303,7 @@
 
 <script>
 const STORAGE_KEY = 'faltometro-data';
+const APP_VERSION = 'v3 · 24/12/2026';
 let state = { subjects: [], records: [], settings: {} };
 let activeTab = 'subjects';
 let currentDay = null;
@@ -519,6 +537,7 @@ function renderDayView(){
       <div class="day-mid">
         <div class="day-title">${formatDateLongBR(currentDay)}</div>
         <input type="date" id="day-pick" value="${currentDay}" min="${minDate || ''}" max="${maxDate}">
+        ${holidayName(currentDay) ? `<div class="holiday-pill">Feriado · ${escapeHtml(holidayName(currentDay))}</div>` : ''}
       </div>
       <button class="arrow" data-nav="1" aria-label="Dia seguinte" ${nextDisabled ? 'disabled' : ''}>›</button>
     </div>`;
@@ -667,7 +686,13 @@ function openSettingsSheet(){
 
     <label for="st-import-file" style="margin-top:14px;">Importar backup</label>
     <input type="file" id="st-import-file" accept="application/json">
+
+    <button class="btn btn-secondary" id="st-refresh" style="width:100%; margin-top:24px;">Atualizar app</button>
+    <p style="font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0;">Versão ${APP_VERSION}</p>
   `);
+  document.getElementById('st-refresh').onclick = () => {
+    location.href = location.pathname + '?v=' + Date.now();
+  };
 
   document.getElementById('st-save').onclick = async () => {
     const start = document.getElementById('st-start').value;
@@ -755,12 +780,29 @@ function escapeHtml(str){
   return d.innerHTML;
 }
 
+let lockedScrollY = 0;
+function lockBodyScroll(){
+  if(document.body.classList.contains('locked')) return;
+  lockedScrollY = window.scrollY || 0;
+  document.body.style.top = `-${lockedScrollY}px`;
+  document.body.classList.add('locked');
+}
+function unlockBodyScroll(){
+  if(!document.body.classList.contains('locked')) return;
+  document.body.classList.remove('locked');
+  document.body.style.top = '';
+  window.scrollTo(0, lockedScrollY);
+}
+
 function openOverlay(html){
+  lockBodyScroll();
   document.getElementById('sheet').innerHTML = `<div class="sheet-handle"></div>${html}`;
   document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('sheet').scrollTop = 0;
   attachSheetDrag();
 }
 function closeOverlay(){
+  unlockBodyScroll();
   document.getElementById('overlay').classList.add('hidden');
   const sheet = document.getElementById('sheet');
   sheet.style.transform = '';
