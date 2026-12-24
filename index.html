@@ -19,291 +19,223 @@
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#F3F5F0;
-    --paper2:#EAEDE6;
-    --card:#FFFFFF;
-    --ink:#23324D;
-    --ink-soft:#4B5768;
-    --muted:#7C8778;
-    --line:#D7DED2;
-    --accent:#3B6E62;
-    --accent-dark:#2C544B;
-    --accent-bg:#E3EEE9;
-    --warn:#C9822B;
-    --warn-bg:#FBEEDC;
-    --danger:#B2453D;
-    --danger-bg:#F7E4E2;
-    --radius:16px;
+    --paper:#F3F5F0; --paper2:#E7EBE2; --card:#FFFFFF;
+    --ink:#23324D; --ink-soft:#4B5768; --muted:#626D5F; --line:#D7DED2; --rule:#E6EAE2;
+    --accent:#3B6E62; --accent-dark:#2C544B; --accent-bg:#E3EEE9;
+    --warn:#C9822B; --warn-dark:#83500F; --warn-bg:#FBEEDC;
+    --danger:#B2453D; --danger-dark:#9A352E; --danger-bg:#F7E4E2;
+    --serif:'Zilla Slab', Georgia, serif; --sans:'Work Sans', system-ui, sans-serif;
+    --top:env(safe-area-inset-top, 0px); --bottom:env(safe-area-inset-bottom, 0px);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--paper);
-    background-image:
-      repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--line) 27px, var(--line) 28px);
-    font-family:'Work Sans', system-ui, sans-serif;
-    color:var(--ink);
-    min-height:100vh;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:calc(110px + env(safe-area-inset-bottom));
-  }
-  h1,h2,h3{font-family:'Zilla Slab', Georgia, serif; margin:0; color:var(--ink);}
-  .wrap{max-width:480px;margin:0 auto;padding:0 18px;}
-  header{padding:40px 0 18px;}
-  header.header-top{display:flex; align-items:flex-start; justify-content:space-between;}
-  header h1{font-size:28px; font-weight:700;}
-  .gear-btn{
-    background:var(--card); border:1px solid var(--line); border-radius:11px; width:40px; height:40px;
-    font-size:17px; color:var(--ink-soft); cursor:pointer; flex:0 0 auto; margin-top:6px;
-  }
-  .semester-banner{
-    background:var(--warn-bg); border:1px solid var(--warn-bg); border-radius:12px; padding:12px 14px;
-    font-size:13px; color:var(--warn); margin-bottom:14px;
-  }
-  main{display:flex;flex-direction:column;gap:14px;padding-bottom:20px;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; height:100%; overflow:hidden; background:var(--paper);}
+  body{font-family:var(--sans); color:var(--ink); -webkit-text-size-adjust:100%;}
+  button,input{font-family:inherit; color:inherit;}
+  button{cursor:pointer; touch-action:manipulation;}
+  h1,h2,h3,p{margin:0;}
+  h1,h2,h3{font-family:var(--serif);}
+  svg{display:block; flex:0 0 auto;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 
-  .empty{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:32px 22px; text-align:center; margin-top:8px;
+  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
+  .wrap{width:100%; max-width:480px; margin:0 auto; padding:0 18px;}
+  .topbar{flex:0 0 auto; padding-top:calc(var(--top) + 14px); padding-bottom:12px; border-bottom:1px solid var(--line);}
+  .title-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .title-row h1{font-size:28px; font-weight:700; line-height:1.1;}
+  .icon-btn{
+    width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card);
+    color:var(--ink-soft); display:flex; align-items:center; justify-content:center; padding:0; flex:0 0 auto;
   }
-  .empty h2{font-size:19px; margin-bottom:8px;}
-  .empty p{font-size:14px; color:var(--ink-soft); line-height:1.5; margin:0 0 18px;}
-
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 18px 16px; cursor:pointer;
+  .icon-btn:active{background:var(--paper2);}
+  .icon-btn:disabled{opacity:.3; cursor:default;}
+  .tabs,.seg{display:flex; gap:4px; background:var(--paper2); border-radius:13px; padding:4px;}
+  .tabs button,.seg button{
+    flex:1; min-height:40px; border:none; border-radius:10px; background:none;
+    font-size:14.5px; font-weight:600; color:var(--ink-soft);
   }
-  .card-top{display:flex;align-items:center;justify-content:space-between; gap:10px;}
-  .card-top h2{font-size:18px; font-weight:600; line-height:1.25;}
-  .days-label{font-size:12px; color:var(--muted); margin:4px 0 0;}
-  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
-  .dot.ok{background:var(--accent);}
-  .dot.warn{background:var(--warn);}
-  .dot.danger{background:var(--danger);}
+  .tabs button.active{background:var(--ink); color:var(--paper);}
+  .seg button.active{background:var(--card); color:var(--ink);}
 
-  .metric{display:flex; align-items:baseline; gap:8px; margin:10px 0 2px;}
-  .metric .num{font-family:'Zilla Slab', serif; font-size:38px; font-weight:700; line-height:1;}
-  .metric .num.ok{color:var(--accent-dark);}
-  .metric .num.warn{color:var(--warn);}
-  .metric .num.danger{color:var(--danger);}
-  .metric .label{font-size:13px; color:var(--ink-soft);}
-
-  .track{height:6px; border-radius:4px; background:var(--paper2); overflow:hidden; margin:10px 0 8px;}
-  .fill{height:100%; border-radius:4px;}
-  .fill.ok{background:var(--accent);}
-  .fill.warn{background:var(--warn);}
-  .fill.danger{background:var(--danger);}
-  .caption{font-size:12.5px; color:var(--muted); margin:0 0 14px;}
-
-  .btn{
-    flex:1; border:none; border-radius:11px; padding:11px 8px; font-family:'Work Sans',sans-serif;
-    font-size:14px; font-weight:600; cursor:pointer; text-align:center;
+  .scroll{
+    flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    background-image:repeating-linear-gradient(transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+    background-attachment:local;
   }
-  .btn:active{transform:scale(0.97);}
+  main.wrap{display:flex; flex-direction:column; gap:10px; padding-top:16px; padding-bottom:calc(var(--bottom) + 32px);}
+  .with-fab main.wrap{padding-bottom:calc(var(--bottom) + 104px);}
+
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:16px;}
+  .empty{padding:32px 22px; text-align:center;}
+  .empty h2{font-size:20px; margin-bottom:8px;}
+  .empty p{font-size:15px; color:var(--ink-soft); line-height:1.5;}
+  .banner{background:var(--warn-bg); color:var(--warn-dark); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.45;}
+
+  .card{width:100%; text-align:left; padding:16px 18px; display:block;}
+  .card:active{background:#FAFBF8;}
+  .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+  .card h2{font-size:19px; font-weight:600; line-height:1.25; overflow-wrap:anywhere;}
+  .card .days{font-size:13px; color:var(--muted); margin-top:4px; line-height:1.4;}
+  .left{text-align:right; flex:0 0 auto;}
+  .left b{display:block; font-family:var(--serif); font-size:36px; font-weight:700; line-height:.95;}
+  .left span{font-size:12.5px; color:var(--ink-soft);}
+  .ok b{color:var(--accent-dark);} .warn b{color:var(--warn-dark);} .danger b{color:var(--danger-dark);}
+  .track{height:7px; border-radius:4px; background:var(--paper2); overflow:hidden; margin:14px 0 7px;}
+  .fill{height:100%; border-radius:4px; background:var(--accent);}
+  .warn .fill{background:var(--warn);} .danger .fill{background:var(--danger);}
+  .caption{font-size:13px; color:var(--muted);}
+  .link-btn{background:none; border:none; color:var(--accent-dark); font-size:14px; font-weight:600; min-height:44px; padding:0 8px;}
+  #open-reorder{align-self:center; background:var(--paper);  border-radius:12px;}
 
   .fab{
-    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(22px + env(safe-area-inset-bottom)); z-index:20;
-    background:var(--ink); color:var(--paper); border:none; border-radius:26px;
-    padding:14px 26px; font-size:15px; font-weight:600; font-family:'Work Sans',sans-serif;
-    box-shadow:0 6px 18px rgba(35,50,77,0.28); cursor:pointer; max-width:440px; width:calc(100% - 36px);
+    position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--bottom) + 18px); z-index:5;
+    display:flex; align-items:center; justify-content:center; gap:8px; width:calc(100% - 36px); max-width:444px; min-height:52px;
+    background:var(--ink); color:var(--paper); border:none; border-radius:26px; font-size:16px; font-weight:600;
+    box-shadow:0 6px 18px rgba(35,50,77,.25);
   }
-  .fab:active{transform:translateX(-50%) scale(0.98);}
-  .fab.hidden{display:none;}
+  .hidden{display:none !important;}
 
-  .overlay{
-    position:fixed; inset:0; background:rgba(35,50,77,0.4); z-index:30;
-    display:flex; align-items:flex-end; justify-content:center;
-  }
-  .overlay.hidden{display:none;}
-  body.locked{position:fixed; left:0; right:0; width:100%; overflow:hidden;}
-  .overlay{overscroll-behavior:contain;}
-  .sheet{
-    background:var(--paper); width:100%; max-width:480px; border-radius:22px 22px 0 0;
-    padding:20px 20px calc(40px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto;
-    overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
-  }
-  .sheet-handle{
-    width:100%; height:26px; display:flex; align-items:center; justify-content:center;
-    margin-bottom:6px; touch-action:none; cursor:grab;
-  }
-  .sheet-handle::after{content:''; width:38px; height:4px; background:var(--line); border-radius:3px;}
-  .sheet h2{font-size:20px; margin-bottom:14px;}
+  .day-nav{display:flex; align-items:center; gap:6px; padding:8px;}
+  .day-nav .icon-btn{border:none; background:none;}
+  .day-mid{flex:1; min-width:0; text-align:center;}
+  .day-nav .pick{border:none; background:none; justify-content:center; padding:0 4px; min-height:44px; gap:8px;}
+  .day-nav .pick-text{font-family:var(--serif); font-size:18px; font-weight:600; flex:0 1 auto; white-space:normal; line-height:1.2;}
+  .day-foot{display:flex; justify-content:center;}
+  .pill{display:inline-block; padding:4px 11px; border-radius:20px; font-size:13px; font-weight:600; background:var(--warn-bg); color:var(--warn-dark); margin-bottom:4px;}
 
-  label{display:block; font-size:13px; color:var(--ink-soft); margin:14px 0 6px;}
-  input[type=text], input[type=number], input[type=date], input[type=time], select{
-    width:100%; border:1px solid var(--line); background:var(--card); border-radius:10px;
-    padding:11px 12px; font-size:15px; font-family:'Work Sans',sans-serif; color:var(--ink);
+  .drow{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:68px;
+    padding:11px 12px 11px 16px; border:1px solid var(--line); border-radius:14px; background:var(--card); text-align:left;
   }
-  input[type=date], input[type=time], select{
-    -webkit-appearance:none; appearance:none; display:block; margin:0;
-    height:46px; min-width:0; line-height:1.2; text-align:left;
+  .drow .info{min-width:0; flex:1;}
+  .drow .name{display:block; font-size:15.5px; font-weight:600; line-height:1.3; overflow-wrap:anywhere;}
+  .drow .time{display:block; font-size:13px; font-weight:500; color:var(--muted); margin-bottom:1px;}
+  .drow .note{display:block; font-size:13.5px; margin-top:3px; overflow-wrap:anywhere;}
+  .drow.presenca{background:var(--accent-bg); border-color:#C5DAD2; color:var(--accent-dark);}
+  .drow.falta{background:var(--danger-bg); border-color:#EBC8C4; color:var(--danger-dark);}
+  .drow.semaula{background:var(--paper2); border-color:#D3DACC; color:var(--ink-soft);}
+  .drow.open{display:block; padding:12px 14px 14px;}
+  .drow.open .info{display:block; margin-bottom:11px;}
+  .drow.presenca .time,.drow.falta .time,.drow.semaula .time{color:inherit;}
+  .status{font-size:14px; font-weight:600; display:flex; align-items:center; gap:6px; flex:0 0 auto; padding-right:4px;}
+  .mark{display:flex; gap:8px;}
+  .mark button{flex:1;}
+  .mark [data-type=semaula],.choice [data-type=semaula]{color:var(--ink-soft);}
+  .mark [data-type=semaula]:active,.choice [data-type=semaula].active{background:var(--ink-soft); border-color:var(--ink-soft); color:#fff;}
+  .mark button,.choice button{
+    min-height:44px; padding:0 4px; border-radius:11px; font-size:14px; font-weight:600; border:1px solid var(--line); background:var(--card);
   }
-  input[type=date]::-webkit-date-and-time-value,
-  input[type=time]::-webkit-date-and-time-value{text-align:left; margin:0; min-height:1.2em;}
-  select{
-    padding-right:34px; background-repeat:no-repeat; background-position:right 12px center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234B5768' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-  input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px;}
-  .row{display:flex; gap:10px; align-items:stretch;}
-  .row > div{flex:1; min-width:0;}
-  .holiday-pill{
-    display:inline-block; margin-top:6px; padding:3px 10px; border-radius:20px;
-    background:var(--warn-bg); color:var(--warn); font-size:12px; font-weight:600;
-  }
+  .mark [data-type=presenca],.choice [data-type=presenca]{color:var(--accent-dark); border-color:#C5DAD2;}
+  .mark [data-type=falta],.choice [data-type=falta]{color:var(--danger-dark); border-color:#EBC8C4;}
+  .mark [data-type=presenca]:active,.choice [data-type=presenca].active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .mark [data-type=falta]:active,.choice [data-type=falta].active{background:var(--danger); border-color:var(--danger); color:#fff;}
+  .choice{display:flex; gap:8px;}
+  .choice button{flex:1; min-height:52px; font-size:16px;}
+  .none{font-size:15px; color:var(--muted); text-align:center; padding:22px 12px; line-height:1.5;}
 
-  .day-schedule{display:flex; flex-direction:column; gap:4px;}
-  .day-schedule-row{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:8px 2px; border-bottom:1px solid var(--line);
-  }
-  .day-schedule-row:last-child{border-bottom:none;}
-  .day-check{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--ink);}
-  .day-check input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent);}
-  .day-schedule-row input[type=time]{width:110px; height:38px; padding:7px 8px; font-size:13.5px;}
-  .history-toggle{width:100%; margin:18px 0 12px;}
+  .btn{width:100%; min-height:48px; border:none; border-radius:12px; padding:0 14px; font-size:15.5px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .btn:active,.fab:active{opacity:.85;}
+  .primary{background:var(--ink); color:var(--paper);}
+  .secondary{background:var(--paper2); color:var(--ink);}
+  .danger-fill{background:var(--danger); color:#fff;}
+  .banner .btn{margin-top:12px; background:var(--card); color:var(--warn-dark);}
+  .danger-link{background:none; color:var(--danger-dark); margin-top:10px;}
 
-  .sheet-actions{display:flex; gap:10px; margin-top:22px;}
-  .sheet-actions .btn{padding:13px 8px;}
-  .btn-primary{background:var(--ink); color:var(--paper);}
-  .btn-secondary{background:var(--paper2); color:var(--ink-soft);}
-  .btn-text-danger{background:none; color:var(--danger); font-weight:600; font-size:13.5px; border:none; padding:8px; cursor:pointer; width:100%; text-align:center; margin-top:6px;}
-
-  .reorder-item{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card);
-    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px;
+  .log{padding:12px 14px 4px;}
+  .log h3{font-size:16px; font-weight:600; margin-bottom:4px;}
+  .hrow{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 0; text-align:left;
+    background:none; border:none; border-top:1px solid var(--rule); font-size:15px;
   }
-  .reorder-item .name{font-size:14.5px; font-weight:600;}
-  .reorder-arrows{display:flex; gap:6px;}
-  .reorder-arrows button{
-    width:36px; height:36px; border-radius:9px; border:1px solid var(--line); background:var(--paper);
-    color:var(--ink-soft); font-size:13px; cursor:pointer;
-  }
-  .reorder-arrows button:disabled{opacity:0.35; cursor:default;}
-  .subjects-toolbar{display:flex; justify-content:flex-end; margin-bottom:4px;}
-  .subjects-toolbar button{
-    background:none; border:none; color:var(--accent-dark); font-size:13px; font-weight:600;
-    cursor:pointer; padding:4px; font-family:'Work Sans',sans-serif;
-  }
-
-  .hist-title{font-size:13px; color:var(--ink-soft); margin:22px 0 8px;}
-  .hist-item{
-    display:flex; align-items:center; justify-content:space-between; padding:10px 0;
-    border-bottom:1px solid var(--line); font-size:14px;
-  }
-  .hist-item:last-child{border-bottom:none;}
-  .hist-left{display:flex; align-items:center; gap:9px;}
-  .tag{font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:20px;}
-  .tag.falta{background:var(--danger-bg); color:var(--danger);}
+  .hrow .txt{flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.35;}
+  .hrow small{display:block; font-size:13px; color:var(--muted);}
+  .hrow svg{color:var(--muted);}
+  .tag{font-size:12.5px; font-weight:600; padding:4px 0; border-radius:20px; width:76px; text-align:center; flex:0 0 auto;}
+  .tag.falta{background:var(--danger-bg); color:var(--danger-dark);}
+  .tag.semaula{background:var(--paper2); color:var(--ink-soft);}
   .tag.presenca{background:var(--accent-bg); color:var(--accent-dark);}
-  .hist-item[data-edit-date]{cursor:pointer;}
-  .hist-chevron{color:var(--muted); font-size:20px; padding:0 4px;}
-  .hist-empty{font-size:13.5px; color:var(--muted); padding:8px 0;}
 
-  .tabs{display:flex; gap:8px; margin-bottom:14px;}
-  .tab-btn{
-    flex:1; padding:10px; border-radius:11px; border:1px solid var(--line); background:var(--card);
-    font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer; font-family:'Work Sans',sans-serif;
+  .overlay{position:fixed; inset:0; z-index:30; background:rgba(35,50,77,.45); display:flex; align-items:flex-end; justify-content:center; padding-top:calc(var(--top) + 20px);}
+  .sheet{
+    background:var(--paper); width:100%; max-width:480px; max-height:100%; border-radius:22px 22px 0 0;
+    display:flex; flex-direction:column; overflow:hidden; animation:up .22s ease-out;
   }
-  .tab-btn.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .sheet.still{animation:none;}
+  @keyframes up{from{transform:translateY(40px); opacity:.5;}}
+  @media (prefers-reduced-motion:reduce){.sheet{animation:none;}}
+  .s-head{flex:0 0 auto; touch-action:none; padding:8px 12px 10px 20px;}
+  .s-head::before{content:''; display:block; width:40px; height:5px; border-radius:3px; background:#C3CCBD; margin:0 auto 6px;}
+  .s-title{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .s-title h2{font-size:22px; font-weight:700; line-height:1.2; overflow-wrap:anywhere;}
+  .s-title .icon-btn{border:none; background:none;}
+  .s-body{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 20px 20px;}
+  .s-foot{flex:0 0 auto; display:flex; gap:10px; padding:12px 20px calc(var(--bottom) + 14px); border-top:1px solid var(--line);}
+  .s-body:last-child{padding-bottom:calc(var(--bottom) + 28px);}
 
-  .day-nav{
-    display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line);
-    border-radius:var(--radius); padding:12px 10px; margin-bottom:14px;
-  }
-  .day-nav .arrow{
-    background:none; border:none; font-size:22px; color:var(--ink-soft); cursor:pointer; padding:4px 10px;
-    line-height:1; font-family:'Work Sans',sans-serif;
-  }
-  .day-nav .arrow:disabled{color:var(--line); cursor:default;}
-  .day-nav .day-mid{flex:1; text-align:center;}
-  .day-title{font-family:'Zilla Slab',serif; font-size:16.5px; font-weight:600;}
-  .day-nav input[type=date]{
-    border:none; background:none; font-size:12px; color:var(--muted); text-align:center;
-    padding:2px 0 0; width:auto; margin:0 auto;
-  }
+  .label{display:block; font-size:14px; font-weight:500; color:var(--ink-soft); margin:18px 0 7px;}
+  .s-body > .label:first-child{margin-top:4px;}
+  .hint{font-size:13.5px; color:var(--muted); line-height:1.45; margin-top:8px;}
+  .text{width:100%; height:48px; border:1px solid var(--line); background:var(--card); border-radius:12px; padding:0 14px; font-size:16px; -webkit-appearance:none; appearance:none; margin:0;}
+  .text::placeholder{color:#8A9386;}
+  .text:focus{outline:2px solid var(--accent); outline-offset:0;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .two .label{margin-top:4px;}
 
-  .day-empty{font-size:13.5px; color:var(--muted); text-align:center; padding:18px 0;}
+  .pick{position:relative; display:flex; align-items:center; gap:8px; min-height:48px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden;}
+  .pick-text{flex:1; font-size:16px; white-space:nowrap;}
+  .pick.blank .pick-text{color:var(--muted);}
+  .pick svg{color:var(--muted);}
+  .pick input{position:absolute; inset:0; width:100%; height:100%; min-width:100%; margin:0; padding:0; border:0; opacity:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none;}
+  .pick:focus-within{outline:2px solid var(--accent); outline-offset:0;}
 
-  .day-subject-row.unset{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card);
-    border:1px solid var(--line); border-radius:14px; padding:12px 12px 12px 16px; margin-bottom:8px;
-  }
-  .day-subject-row .name{font-size:14.5px; font-weight:600; line-height:1.3;}
-  .row-time{font-size:12px; color:var(--muted); font-weight:600; margin-right:8px;}
-  .quick-actions{display:flex; gap:8px; flex:0 0 auto;}
-  .quick-actions button{
-    border:1px solid var(--line); background:var(--paper); border-radius:10px; padding:9px 14px;
-    font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; font-family:'Work Sans',sans-serif;
-  }
-  .quick-actions button[data-day-action="presenca"]:active{background:var(--accent-bg); color:var(--accent-dark);}
-  .quick-actions button[data-day-action="falta"]:active{background:var(--danger-bg); color:var(--danger);}
+  .group{border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden;}
+  .check{display:flex; align-items:center; gap:12px; padding:0 14px; font-size:16px; font-weight:500; cursor:pointer; min-height:54px;}
+  .check input{width:22px; height:22px; accent-color:var(--accent); margin:0; flex:0 0 auto;}
+  #f-code{text-transform:uppercase; font-weight:600; letter-spacing:.03em;}
+  .hint.bad{color:var(--danger-dark);}
+  .wd{border-top:1px solid var(--line);}
+  .wd:first-child{border-top:none;}
+  .wd-head{display:flex; align-items:center; gap:10px; width:100%; min-height:54px; padding:8px 14px; border:none; background:none; text-align:left; font-size:16px; font-weight:500;}
+  .wd-head span{flex:1;}
+  .wd-head em{font-style:normal; font-size:14px; text-align:right; color:var(--muted);}
+  .wd-head svg{color:var(--muted);}
+  .wd.on .wd-head{background:var(--accent-bg); color:var(--accent-dark); font-weight:600;}
+  .wd.on .wd-head em{color:inherit;}
+  .slots{padding:12px 14px 14px; border-top:1px solid var(--line);}
+  .turn{display:grid; grid-template-columns:54px repeat(6,1fr); gap:6px; align-items:center; margin-bottom:8px; font-size:14px; color:var(--ink-soft);}
+  .turn button{height:44px; padding:0; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-size:16px; font-weight:600;}
+  .turn button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .slots .link-btn{display:block; margin:0 auto; color:var(--danger-dark);}
 
-  button.day-subject-row.set{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-    border:1px solid transparent; border-radius:14px; padding:13px 16px; margin-bottom:8px;
-    font-family:'Work Sans',sans-serif; cursor:pointer; text-align:left;
-  }
-  button.day-subject-row.set.presenca{background:var(--accent-bg); color:var(--accent-dark);}
-  button.day-subject-row.set.falta{background:var(--danger-bg); color:var(--danger);}
-  .day-subject-row.set .name{color:inherit;}
-  .day-subject-row.set .row-note{
-    font-size:12px; font-style:italic; opacity:0.8; margin-left:8px; color:inherit; flex:1;
-  }
-  .status-label{font-size:12.5px; font-weight:700; flex:0 0 auto;}
-
-  .seg{display:flex; gap:6px;}
-  .seg button{
-    border:1px solid var(--line); background:var(--paper); border-radius:9px; padding:8px 11px;
-    font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:pointer; font-family:'Work Sans',sans-serif;
-  }
-  .seg button.sel-falta{background:var(--danger-bg); color:var(--danger); border-color:var(--danger-bg);}
-  .seg button.sel-presenca{background:var(--accent-bg); color:var(--accent-dark); border-color:var(--accent-bg);}
-
-  .log-title{font-size:13px; color:var(--ink-soft); margin:22px 0 10px;}
-  .log-item{
-    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
-    margin-bottom:8px; cursor:pointer;
-  }
-  .log-item .log-date{font-weight:600; font-size:14px; margin-bottom:5px;}
-  .log-row{font-size:13px; color:var(--ink-soft); display:flex; align-items:center; gap:7px; margin-bottom:4px;}
-  .log-row:last-child{margin-bottom:0;}
-  .log-note{color:var(--muted); font-style:italic;}
+  .reorder{display:flex; align-items:center; gap:8px; padding:8px 8px 8px 14px; border-top:1px solid var(--line);}
+  .reorder:first-child{border-top:none;}
+  .reorder span{flex:1; font-size:15.5px; font-weight:600; min-width:0; overflow-wrap:anywhere;}
+  .spaced{margin-top:16px;}
 
   .toast{
-    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px);
-    background:var(--ink); color:var(--paper); padding:11px 20px; border-radius:24px;
-    font-size:13.5px; z-index:40; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
+    position:fixed; left:50%; top:calc(var(--top) + 14px); transform:translate(-50%,-16px); z-index:40; width:max-content; max-width:calc(100% - 36px);
+    background:var(--ink); color:var(--paper); padding:13px 18px; border-radius:14px; font-size:15px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
   }
-  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast.show{opacity:1; transform:translate(-50%,0);}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="header-top">
-    <div>
-      <h1>Faltômetro</h1>
-    </div>
-    <button class="gear-btn" id="settings-btn" aria-label="Configurações">⚙</button>
-  </header>
-  <div class="tabs">
-    <button class="tab-btn" data-tab="subjects">Matérias</button>
-    <button class="tab-btn" data-tab="day">Por dia</button>
-  </div>
-  <main id="list"></main>
+<div id="app">
+  <header class="topbar"><div class="wrap">
+    <div class="title-row"><h1>Faltômetro</h1><button type="button" class="icon-btn" id="settings-btn" aria-label="Configurações"></button></div>
+    <div class="tabs"><button type="button" data-tab="subjects">Matérias</button><button type="button" data-tab="day">Por dia</button></div>
+  </div></header>
+  <div class="scroll" id="scroll"><main class="wrap" id="list"></main></div>
+  <button type="button" class="fab" id="fab"></button>
 </div>
-
-<button class="fab" id="fab">Nova matéria</button>
-
-<div class="overlay hidden" id="overlay">
-  <div class="sheet" id="sheet"></div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<div class="overlay hidden" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const STORAGE_KEY = 'faltometro-data';
-const APP_VERSION = 'v3 · 24/12/2026';
+const TAB_KEY = 'faltometro-aba';
+const APP_VERSION = 'v5 · 24/12/2026';
+const WEEKDAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WEEKDAY_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const CLASS_DAYS = [1,2,3,4,5];
 let state = { subjects: [], records: [], settings: {} };
 let activeTab = 'subjects';
 let currentDay = null;
@@ -402,715 +334,594 @@ function formatDateLongBR(iso){
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+// ---------- dados ----------
 async function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      state = JSON.parse(raw);
-      if(!state.subjects) state.subjects = [];
-      if(!state.records) state.records = [];
-      if(!state.settings) state.settings = {};
-    }
-  }catch(e){
-    state = { subjects: [], records: [] };
-  }
+    if(raw) state = JSON.parse(raw);
+  }catch(e){}
+  state.subjects = state.subjects || [];
+  state.records = state.records || [];
+  state.settings = state.settings || {};
 }
 
-async function saveData(){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }catch(e){
-    showToast('Não consegui salvar. Tente de novo.');
-  }
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ showToast('Não consegui salvar. Tente de novo.'); }
 }
 
 function computeStats(subject){
-  const faltasCount = state.records.filter(r => r.subjectId === subject.id && r.type === 'falta').length;
-  const maxFaltas = subject.maxFaltas;
-  const restantes = maxFaltas - faltasCount;
-  const pct = maxFaltas > 0 ? Math.min(100, (faltasCount/maxFaltas)*100) : 0;
+  const used = state.records.filter(r => r.subjectId === subject.id && r.type === 'falta').length;
+  const max = subject.maxFaltas;
+  const left = max - used;
   let status = 'ok';
-  if(restantes <= 0) status = 'danger';
-  else if(restantes <= Math.max(1, Math.ceil(maxFaltas*0.15))) status = 'warn';
-  return { faltasCount, maxFaltas, restantes, pct, status };
+  if(left <= 0) status = 'danger';
+  else if(left <= Math.max(1, Math.ceil(max*0.15))) status = 'warn';
+  return { used, max, left, pct: max > 0 ? Math.min(100, used/max*100) : 0, status };
 }
 
-function showToast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(()=> t.classList.remove('show'), 2200);
-}
+const findSubject = id => state.subjects.find(s => s.id === id);
+const findRecord = (id, date) => state.records.find(r => r.subjectId === id && r.date === date);
 
-function upsertRecord(subjectId, date, type, note){
+function removeRecord(subjectId, date){
   state.records = state.records.filter(r => !(r.subjectId === subjectId && r.date === date));
+}
+function upsertRecord(subjectId, date, type, note){
+  removeRecord(subjectId, date);
   state.records.push({ id: uid(), subjectId, date, type, note: note || '' });
 }
 
-function removeRecordForDate(subjectId, date){
-  state.records = state.records.filter(r => !(r.subjectId === subjectId && r.date === date));
+// primeiro e último dia em que dá pra navegar
+function dayRange(){
+  const { start, end } = state.settings;
+  const today = todayISO();
+  const last = nearestClassDay(end && end < today ? end : today, -1);
+  const first = start ? nearestClassDay(start, 1) : null;
+  return { first, last, notStarted: !!first && first > last };
 }
 
-function render(){
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
+// ---------- horários da UnB (SIGAA) ----------
+const TURNS = { M:'Manhã', T:'Tarde', N:'Noite' };
+const SLOTS = {
+  M1:['08:00','08:55'], M2:['08:55','09:50'], M3:['10:00','10:55'], M4:['10:55','11:50'], M5:['12:00','12:55'],
+  T1:['12:55','13:50'], T2:['14:00','14:55'], T3:['14:55','15:50'], T4:['16:00','16:55'], T5:['16:55','17:50'], T6:['18:00','18:55'],
+  N1:['19:00','19:50'], N2:['19:50','20:40'], N3:['20:50','21:40'], N4:['21:40','22:30']
+};
+const SLOT_ORDER = Object.keys(SLOTS);
+const sortSlots = list => SLOT_ORDER.filter(k => list.includes(k));
+
+// "24M12 6T45" -> { 1:['M1','M2'], 3:['M1','M2'], 5:['T4','T5'] } (chave = dia da semana do JS)
+function parseCode(text){
+  const parts = text.toUpperCase().split(/[\s,;]+/).filter(Boolean), slots = {};
+  for(const part of parts){
+    if(!/^([2-7]+[MTN][1-9]+)+$/.test(part)) return { error:`Não entendi "${part}". O formato é dia, turno e horários, como 24M12.` };
+    for(const [, days, turn, nums] of part.matchAll(/([2-7]+)([MTN])([1-9]+)/g)){
+      if(days.includes('7')) return { error:'O 7 é sábado, e o app não conta aula no fim de semana.' };
+      for(const n of nums) if(!SLOTS[turn + n]) return { error:`${turn}${n} não existe na tabela da UnB.` };
+      for(const d of days) slots[d-1] = sortSlots([...(slots[d-1] || []), ...[...nums].map(n => turn + n)]);
+    }
+  }
+  return { slots };
+}
+function codeOf(slots){
+  const out = [];
+  Object.keys(TURNS).forEach(turn => {
+    const groups = {};
+    CLASS_DAYS.forEach(d => {
+      const nums = (slots[d] || []).filter(k => k[0] === turn).map(k => k[1]).join('');
+      if(nums) groups[nums] = (groups[nums] || '') + (d+1);
+    });
+    Object.entries(groups).sort((x,y) => x[1].localeCompare(y[1])).forEach(([nums, days]) => out.push(days + turn + nums));
   });
-  document.getElementById('fab').classList.toggle('hidden', activeTab !== 'subjects');
-  if(activeTab === 'day') renderDayView();
-  else renderSubjectsView();
+  return out.join(' ');
+}
+// Junta horários seguidos do mesmo turno: M1+M2 -> "08:00 às 09:50"
+function slotsLabel(list){
+  const blocks = [];
+  sortSlots(list).forEach(k => {
+    const prev = blocks[blocks.length-1];
+    if(prev && prev.turn === k[0] && prev.n === k[1]-1){ prev.end = SLOTS[k][1]; prev.n = +k[1]; }
+    else blocks.push({ turn:k[0], n:+k[1], start:SLOTS[k][0], end:SLOTS[k][1] });
+  });
+  return blocks.map(b => `${b.start} às ${b.end}`).join(' e ');
+}
+function dayTimeLabel(s, d){
+  if(s.slots && s.slots[d]) return slotsLabel(s.slots[d]);
+  return (s.times && s.times[d]) || '';
+}
+
+// ---------- utilidades de tela ----------
+const $ = id => document.getElementById(id);
+const TYPES = { presenca:'Presença', falta:'Falta', semaula:'Sem aula' };
+const typeLabel = t => TYPES[t] || TYPES.presenca;
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function icon(name, size){
+  const p = {
+    gear:'<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>',
+    left:'<path d="M15 5l-7 7 7 7"/>', right:'<path d="M9 5l7 7-7 7"/>',
+    up:'<path d="M5 15l7-7 7 7"/>', down:'<path d="M5 9l7 7 7-7"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>', minus:'<path d="M6 12h12"/>', plus:'<path d="M12 5v14M5 12h14"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    cal:'<rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+  }[name];
+  return `<svg width="${size||20}" height="${size||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+function dateWithWeekday(iso){
+  return `${WEEKDAY_NAMES[weekdayOf(iso)]}, ${formatDateBR(iso)}`;
+}
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Campo de data/hora: o app desenha o texto e o campo nativo fica invisível por cima,
+// porque cada navegador desenha o campo nativo de um jeito.
+function pickText(input){
+  if(!input.value) return input.dataset.blank;
+  if(input.type === 'time') return input.value;
+  if(input.dataset.format === 'long') return formatDateLongBR(input.value).replace('-feira','');
+  const [y,m,d] = input.value.split('-');
+  return `${d}/${m}/${y}`;
+}
+function pickField(o){
+  const fake = { value:o.value || '', type:o.type, dataset:{ blank:o.blank || 'Escolher', format:o.format || '' } };
+  return `<div class="pick ${fake.value ? '' : 'blank'}">
+    <span class="pick-text">${pickText(fake)}</span>${icon(o.type === 'time' ? 'clock' : 'cal', 18)}
+    <input type="${o.type}" id="${o.id}" value="${fake.value}" data-blank="${fake.dataset.blank}" data-format="${fake.dataset.format}"
+      aria-label="${escapeHtml(o.label)}" ${o.min ? `min="${o.min}"` : ''} ${o.max ? `max="${o.max}"` : ''}>
+  </div>`;
+}
+['input','change'].forEach(ev => document.addEventListener(ev, e => {
+  const box = e.target.closest && e.target.closest('.pick');
+  if(!box) return;
+  box.querySelector('.pick-text').textContent = pickText(e.target);
+  box.classList.toggle('blank', !e.target.value);
+}));
+document.addEventListener('click', e => {
+  if(e.target.matches('.pick input') && window.matchMedia('(hover:hover)').matches){
+    try{ e.target.showPicker(); }catch(err){}
+  }
+});
+
+// ---------- telas ----------
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    const on = b.dataset.tab === activeTab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  $('fab').classList.toggle('hidden', activeTab !== 'subjects');
+  $('app').classList.toggle('with-fab', activeTab === 'subjects');
+  if(activeTab === 'day') renderDayView(); else renderSubjectsView();
+}
+
+function scheduleLabel(s){
+  const days = (s.days || []).filter(d => CLASS_DAYS.includes(d)).sort((a,b) => a-b);
+  if(!days.length) return '';
+  const groups = [];
+  days.forEach(d => {
+    const t = dayTimeLabel(s, d), g = groups.find(x => x.t === t);
+    if(g) g.days.push(WEEKDAY_NAMES[d]); else groups.push({ t, days:[WEEKDAY_NAMES[d]] });
+  });
+  return groups.map(g => g.days.join(' · ') + (g.t ? ', ' + g.t : '')).join('<br>');
+}
+function leftLabel(st){
+  if(st.left < 0) return 'acima do limite';
+  return st.left === 1 ? 'falta restante' : 'faltas restantes';
 }
 
 function renderSubjectsView(){
-  const list = document.getElementById('list');
-  if(state.subjects.length === 0){
-    list.innerHTML = `
-      <div class="empty">
-        <h2>Nenhuma matéria ainda</h2>
-        <p>Cadastre suas matérias com o total de aulas do semestre e eu calculo quantas faltas você ainda pode ter.</p>
-      </div>`;
+  if(!state.subjects.length){
+    $('list').innerHTML = `<div class="panel empty"><h2>Nenhuma matéria ainda</h2>
+      <p>Cadastre cada matéria com os dias de aula e o limite de faltas. O app mostra quantas você ainda pode ter.</p></div>`;
     return;
   }
-  const settings = state.settings || {};
-  const banner = (settings.end && todayISO() > settings.end)
-    ? `<div class="semester-banner">O semestre que você configurou terminou em ${formatDateBR(settings.end)}. Você pode ajustar as datas nas configurações.</div>`
-    : '';
-  const toolbar = state.subjects.length > 1
-    ? `<div class="subjects-toolbar"><button id="open-reorder">Reordenar matérias</button></div>`
-    : '';
-  list.innerHTML = banner + toolbar + state.subjects.map(s => {
-    const st = computeStats(s);
-    const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-    const daysLabel = (s.days && s.days.length)
-      ? s.days.slice().sort((a,b)=>a-b).map(i => (s.times && s.times[i]) ? `${dias[i]} ${s.times[i]}` : dias[i]).join(' · ')
-      : '';
-    const restantesLabel = st.restantes >= 0
-      ? `falta${st.restantes===1?'':'s'} restante${st.restantes===1?'':'s'}`
-      : `acima do limite`;
-    return `
-    <article class="card" data-id="${s.id}">
+  const end = state.settings.end;
+  const banner = end && todayISO() > end
+    ? `<div class="banner">O semestre terminou em ${formatDateBR(end)}. <button type="button" class="btn" id="new-term">Começar novo semestre</button></div>` : '';
+  const cards = state.subjects.map(s => {
+    const st = computeStats(s), days = scheduleLabel(s);
+    return `<button type="button" class="panel card ${st.status}" data-subject="${s.id}">
       <div class="card-top">
-        <h2>${escapeHtml(s.name)}</h2>
-        <span class="dot ${st.status}"></span>
+        <div><h2>${escapeHtml(s.name)}</h2>${days ? `<p class="days">${days}</p>` : ''}</div>
+        <div class="left"><b>${Math.abs(st.left)}</b><span>${leftLabel(st)}</span></div>
       </div>
-      ${daysLabel ? `<p class="days-label">${daysLabel}</p>` : ''}
-      <div class="metric">
-        <span class="num ${st.status}">${st.restantes}</span>
-        <span class="label">${restantesLabel}</span>
-      </div>
-      <div class="track"><div class="fill ${st.status}" style="width:${st.pct}%"></div></div>
-      <p class="caption">${st.faltasCount} de ${st.maxFaltas} faltas usadas</p>
-    </article>`;
+      <div class="track"><div class="fill" style="width:${st.pct}%"></div></div>
+      <p class="caption">${st.used} de ${st.max} faltas usadas</p>
+    </button>`;
   }).join('');
+  const reorder = state.subjects.length > 1 ? `<button type="button" class="link-btn" id="open-reorder">Reordenar matérias</button>` : '';
+  $('list').innerHTML = banner + cards + reorder;
 }
 
 function renderDayView(){
-  const list = document.getElementById('list');
-  const settings = state.settings || {};
-  const minDate = settings.start || null;
-  const maxDate = settings.end && settings.end < todayISO() ? settings.end : todayISO();
-
-  if(!currentDay) currentDay = nearestClassDay(maxDate, -1);
-  if(minDate && currentDay < minDate) currentDay = nearestClassDay(minDate, 1);
-  if(currentDay > maxDate) currentDay = nearestClassDay(maxDate, -1);
-
-  if(state.subjects.length === 0){
-    list.innerHTML = `
-      <div class="empty">
-        <h2>Nenhuma matéria ainda</h2>
-        <p>Cadastre uma matéria na aba "Matérias" pra poder marcar presença ou falta por dia.</p>
-      </div>`;
+  if(!state.subjects.length){
+    $('list').innerHTML = `<div class="panel empty"><h2>Nenhuma matéria ainda</h2>
+      <p>Cadastre uma na aba Matérias pra marcar presença ou falta por dia.</p></div>`;
     return;
   }
-
-  let nextCheck = shiftISODate(currentDay, 1);
-  while(isNonClassDay(nextCheck)) nextCheck = shiftISODate(nextCheck, 1);
-  const nextDisabled = nextCheck > maxDate;
-
-  let prevCheck = shiftISODate(currentDay, -1);
-  while(isNonClassDay(prevCheck)) prevCheck = shiftISODate(prevCheck, -1);
-  const prevDisabled = minDate ? prevCheck < minDate : false;
-
-  const nav = `
-    <div class="day-nav">
-      <button class="arrow" data-nav="-1" aria-label="Dia anterior" ${prevDisabled ? 'disabled' : ''}>‹</button>
-      <div class="day-mid">
-        <div class="day-title">${formatDateLongBR(currentDay)}</div>
-        <input type="date" id="day-pick" value="${currentDay}" min="${minDate || ''}" max="${maxDate}">
-        ${holidayName(currentDay) ? `<div class="holiday-pill">Feriado · ${escapeHtml(holidayName(currentDay))}</div>` : ''}
-      </div>
-      <button class="arrow" data-nav="1" aria-label="Dia seguinte" ${nextDisabled ? 'disabled' : ''}>›</button>
-    </div>`;
+  const { first, last, notStarted } = dayRange();
+  if(notStarted){
+    $('list').innerHTML = `<div class="panel empty"><h2>O semestre ainda não começou</h2>
+      <p>A primeira aula é em ${formatDateBR(first)}. A partir desse dia você marca as presenças aqui.</p></div>` + historyHtml();
+    return;
+  }
+  if(!currentDay || currentDay > last) currentDay = last;
+  if(first && currentDay < first) currentDay = first;
 
   const weekday = weekdayOf(currentDay);
-  const visibleSubjects = state.subjects
-    .filter(s => !s.days || s.days.length === 0 || s.days.includes(weekday))
-    .slice()
-    .sort((a, b) => {
-      const ta = (a.times && a.times[weekday] != null) ? timeToMinutes(a.times[weekday]) : Infinity;
-      const tb = (b.times && b.times[weekday] != null) ? timeToMinutes(b.times[weekday]) : Infinity;
-      return ta - tb;
-    });
+  const timeOf = s => (s.times && s.times[weekday]) || '';
+  const subjects = state.subjects
+    .filter(s => !s.days || !s.days.length || s.days.includes(weekday))
+    .sort((a,b) => (timeOf(a) || '99').localeCompare(timeOf(b) || '99'));
 
-  const rows = visibleSubjects.length ? visibleSubjects.map(s => {
-    const rec = state.records.find(r => r.subjectId === s.id && r.date === currentDay);
-    const time = (s.times && s.times[weekday]) || '';
-    if(!rec){
-      return `
-      <div class="day-subject-row unset">
-        <div>
-          ${time ? `<span class="row-time">${time}</span>` : ''}
-          <span class="name">${escapeHtml(s.name)}</span>
-        </div>
-        <div class="quick-actions">
-          <button data-day-action="presenca" data-id="${s.id}">Presença</button>
-          <button data-day-action="falta" data-id="${s.id}">Falta</button>
-        </div>
-      </div>`;
-    }
-    return `
-    <button type="button" class="day-subject-row set ${rec.type}" data-open-day="${s.id}">
-      <div>
-        ${time ? `<span class="row-time">${time}</span>` : ''}
-        <span class="name">${escapeHtml(s.name)}</span>
-        ${rec.note ? `<span class="row-note">${escapeHtml(rec.note)}</span>` : ''}
+  const isToday = last === todayISO();
+  const foot = holidayName(currentDay) ? `<span class="pill">Feriado: ${escapeHtml(holidayName(currentDay))}</span>`
+    : currentDay !== last ? `<button type="button" class="link-btn" id="go-last">${isToday ? 'Voltar pra hoje' : 'Ir pro último dia de aula'}</button>` : '';
+
+  const rows = subjects.map(s => {
+    const rec = findRecord(s.id, currentDay);
+    const time = dayTimeLabel(s, weekday);
+    const info = `<span class="info">${time ? `<span class="time">${time}</span>` : ''}<span class="name">${escapeHtml(s.name)}</span>${rec && rec.note ? `<span class="note">${escapeHtml(rec.note)}</span>` : ''}</span>`;
+    if(rec) return `<button type="button" class="drow ${rec.type}" data-edit="${s.id}" data-date="${currentDay}">${info}
+      <span class="status">${icon({ falta:'x', semaula:'minus' }[rec.type] || 'check', 18)}${typeLabel(rec.type)}</span></button>`;
+    return `<div class="drow open">${info}<div class="mark">${Object.keys(TYPES).map(t => `<button type="button" data-mark="${s.id}" data-type="${t}">${TYPES[t]}</button>`).join('')}</div></div>`;
+  }).join('') || `<p class="panel none">Nenhuma matéria com aula nesse dia.</p>`;
+
+  $('list').innerHTML = `<div class="panel day-nav">
+      <button type="button" class="icon-btn" data-nav="-1" aria-label="Dia anterior" ${first && currentDay <= first ? 'disabled' : ''}>${icon('left')}</button>
+      <div class="day-mid">
+        ${pickField({ type:'date', id:'day-pick', value:currentDay, format:'long', label:'Escolher dia', min:first, max:last })}
+        <div class="day-foot">${foot}</div>
       </div>
-      <span class="status-label">${rec.type === 'falta' ? 'Falta' : 'Presença'}</span>
-    </button>`;
-  }).join('') : `<p class="day-empty">Nenhuma matéria com aula nesse dia.</p>`;
-
-  let logSection = `<button class="btn btn-secondary history-toggle" id="toggle-history">${historyOpen ? 'Ocultar histórico' : 'Ver histórico de todos os dias'}</button>`;
-
-  if(historyOpen){
-    const byDate = {};
-    state.records.forEach(r => {
-      if(!byDate[r.date]) byDate[r.date] = [];
-      byDate[r.date].push(r);
-    });
-    const dates = Object.keys(byDate).sort((a,b) => b.localeCompare(a));
-    const logHtml = dates.length ? dates.map(date => {
-      const rowsHtml = byDate[date].map(r => {
-        const s = state.subjects.find(x => x.id === r.subjectId);
-        if(!s) return '';
-        return `<div class="log-row"><span class="tag ${r.type}">${r.type==='falta'?'Falta':'Presença'}</span> ${escapeHtml(s.name)}${r.note ? ` <span class="log-note">— ${escapeHtml(r.note)}</span>` : ''}</div>`;
-      }).join('');
-      return `
-        <div class="log-item" data-jump="${date}">
-          <div class="log-date">${formatDateBR(date)}</div>
-          ${rowsHtml}
-        </div>`;
-    }).join('') : `<p class="hist-empty">Nenhum registro ainda.</p>`;
-    logSection += `<div id="history-list">${logHtml}</div>`;
-  }
-
-  list.innerHTML = `
-    ${nav}
-    ${rows}
-    ${logSection}
-  `;
+      <button type="button" class="icon-btn" data-nav="1" aria-label="Próximo dia" ${currentDay >= last ? 'disabled' : ''}>${icon('right')}</button>
+    </div>${rows}${historyHtml()}`;
 }
 
-function openDaySubjectSheet(subjectId, dateArg, onDone){
-  const s = state.subjects.find(x => x.id === subjectId);
+function recordRow(r, main, note){
+  return `<button type="button" class="hrow" data-edit="${r.subjectId}" data-date="${r.date}">
+    <span class="tag ${r.type}">${typeLabel(r.type)}</span>
+    <span class="txt">${main}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>${icon('right', 16)}</button>`;
+}
+function historyHtml(){
+  const toggle = `<button type="button" class="btn secondary" id="toggle-history" aria-expanded="${historyOpen}">${historyOpen ? 'Ocultar histórico' : 'Ver histórico de todos os dias'}</button>`;
+  if(!historyOpen) return toggle;
+  const byDate = {};
+  state.records.forEach(r => { if(findSubject(r.subjectId)) (byDate[r.date] = byDate[r.date] || []).push(r); });
+  const dates = Object.keys(byDate).sort().reverse();
+  return toggle + (dates.map(d => `<div class="panel log"><h3>${dateWithWeekday(d)}</h3>
+    ${byDate[d].map(r => recordRow(r, escapeHtml(findSubject(r.subjectId).name), r.note)).join('')}</div>`).join('')
+    || `<p class="panel none">Nenhum registro ainda.</p>`);
+}
+
+// ---------- painel ----------
+function openSheet(title, body, foot){
+  const sheet = $('sheet'), wasOpen = !$('overlay').classList.contains('hidden');
+  sheet.classList.toggle('still', wasOpen);
+  sheet.style.transform = '';
+  sheet.innerHTML = `<div class="s-head"><div class="s-title"><h2>${escapeHtml(title)}</h2>
+      <button type="button" class="icon-btn" id="sheet-x" aria-label="Fechar">${icon('x')}</button></div></div>
+    <div class="s-body">${body}</div>${foot ? `<div class="s-foot">${foot}</div>` : ''}`;
+  $('overlay').classList.remove('hidden');
+  $('sheet-x').onclick = closeSheet;
+}
+function closeSheet(){
+  if(document.activeElement) document.activeElement.blur();
+  $('overlay').classList.add('hidden');
+  $('sheet').style.transform = '';
+}
+(function dragToClose(){
+  const sheet = $('sheet');
+  let startY = null, delta = 0;
+  sheet.addEventListener('touchstart', e => {
+    if(!e.target.closest('.s-head') || e.target.closest('button')) return;
+    startY = e.touches[0].clientY; delta = 0; sheet.style.transition = 'none';
+  }, { passive:true });
+  sheet.addEventListener('touchmove', e => {
+    if(startY === null) return;
+    delta = Math.max(0, e.touches[0].clientY - startY);
+    sheet.style.transform = `translateY(${delta}px)`;
+  }, { passive:true });
+  const end = () => {
+    if(startY === null) return;
+    startY = null; sheet.style.transition = 'transform .2s';
+    if(delta > 80) closeSheet(); else sheet.style.transform = '';
+  };
+  sheet.addEventListener('touchend', end);
+  sheet.addEventListener('touchcancel', end);
+})();
+
+// Marcar/editar um dia. Com pickDate, a pessoa também escolhe a data.
+function openRecordSheet(subjectId, date, onDone, pickDate){
+  const s = findSubject(subjectId);
   if(!s) return;
-  const date = dateArg || currentDay;
-  const finish = onDone || closeOverlay;
-  const rec = state.records.find(r => r.subjectId === subjectId && r.date === date);
+  const finish = onDone || closeSheet;
+  const rec = findRecord(subjectId, date);
+  let type = rec ? rec.type : '';
+  openSheet(s.name, `
+    ${pickDate ? `<span class="label">Dia</span>${pickField({ type:'date', id:'r-date', value:date, format:'long', label:'Dia', max:todayISO() })}
+      ${rec ? '<p class="hint">Esse dia já tem registro. Salvar vai alterar o que está lá.</p>' : ''}
+      <span class="label">Como foi?</span>` : `<span class="label">${formatDateLongBR(date)}</span>`}
+    <div class="choice">${Object.keys(TYPES).map(t => `<button type="button" data-type="${t}" class="${t === type ? 'active' : ''}" aria-pressed="${t === type}">${typeLabel(t)}</button>`).join('')}</div>
+    <label class="label" for="r-note">Observação (opcional)</label>
+    <input class="text" type="text" id="r-note" value="${escapeHtml(rec && rec.note || '')}" placeholder="atestado, paralisação..." autocomplete="off">
+    ${rec ? '<button type="button" class="btn danger-link" id="r-remove">Remover registro desse dia</button>' : ''}`,
+    `<button type="button" class="btn secondary" id="r-cancel">Cancelar</button><button type="button" class="btn primary" id="r-save">Salvar</button>`);
 
-  openOverlay(`
-    <h2>${escapeHtml(s.name)}</h2>
-    <p style="font-size:13px; color:var(--ink-soft); margin:-8px 0 16px;">${formatDateLongBR(date)}</p>
-    <div class="seg" id="ds-status" style="margin-bottom:16px;">
-      <button type="button" data-set="presenca" class="${rec && rec.type==='presenca' ? 'sel-presenca' : ''}">Presença</button>
-      <button type="button" data-set="falta" class="${rec && rec.type==='falta' ? 'sel-falta' : ''}">Falta</button>
-    </div>
-    <label for="ds-note">Observação (opcional)</label>
-    <input type="text" id="ds-note" value="${rec && rec.note ? escapeHtml(rec.note) : ''}" placeholder="não teve aula, paralisação...">
-    <div class="sheet-actions">
-      <button class="btn btn-secondary" id="ds-cancel">Cancelar</button>
-      <button class="btn btn-primary" id="ds-save">Salvar</button>
-    </div>
-    ${rec ? `<button class="btn-text-danger" id="ds-remove">Remover registro desse dia</button>` : ''}
-  `);
-
-  document.getElementById('ds-status').querySelectorAll('[data-set]').forEach(btn => {
-    btn.onclick = () => {
-      document.getElementById('ds-status').querySelectorAll('[data-set]').forEach(b => b.classList.remove('sel-presenca','sel-falta'));
-      btn.classList.add(btn.getAttribute('data-set') === 'falta' ? 'sel-falta' : 'sel-presenca');
-    };
+  const choices = $('sheet').querySelectorAll('.choice button');
+  choices.forEach(b => b.onclick = () => {
+    type = b.dataset.type;
+    choices.forEach(c => { c.classList.toggle('active', c === b); c.setAttribute('aria-pressed', c === b); });
   });
-
-  document.getElementById('ds-cancel').onclick = finish;
-
-  document.getElementById('ds-save').onclick = async () => {
-    const chosen = document.getElementById('ds-status').querySelector('.sel-presenca, .sel-falta');
-    if(!chosen){ showToast('Escolha presença ou falta.'); return; }
-    const type = chosen.classList.contains('sel-falta') ? 'falta' : 'presenca';
-    const note = document.getElementById('ds-note').value.trim();
-    upsertRecord(subjectId, date, type, note);
-    await saveData();
-    render();
-    finish();
+  if(pickDate) $('r-date').onchange = e => {
+    const v = e.target.value;
+    const bad = !v ? 'Escolha uma data.' : v > todayISO() ? 'Esse dia ainda não chegou.' : isNonClassDay(v) ? nonClassReason(v) : '';
+    if(bad) showToast(bad);
+    openRecordSheet(subjectId, bad ? date : v, onDone, true);
   };
-
-  const removeBtn = document.getElementById('ds-remove');
-  if(removeBtn){
-    removeBtn.onclick = async () => {
-      removeRecordForDate(subjectId, date);
-      await saveData();
-      render();
-      finish();
-    };
-  }
+  $('r-cancel').onclick = finish;
+  $('r-save').onclick = () => {
+    if(!type){ showToast('Escolha uma das opções.'); return; }
+    upsertRecord(subjectId, date, type, $('r-note').value.trim());
+    saveData(); render(); finish();
+  };
+  if(rec) $('r-remove').onclick = () => { removeRecord(subjectId, date); saveData(); render(); finish(); };
 }
 
-function openSettingsSheet(){
-  const settings = state.settings || {};
-  openOverlay(`
-    <h2>Configurações</h2>
-    <label for="st-start">Início do semestre</label>
-    <input type="date" id="st-start" value="${settings.start || ''}">
-    <label for="st-end">Fim do semestre</label>
-    <input type="date" id="st-end" value="${settings.end || ''}">
-    <p style="font-size:12.5px; color:var(--muted); margin:8px 0 0;">Isso limita até onde dá pra navegar na aba "Por dia".</p>
-    <label class="day-check" style="margin-top:16px;">
-      <input type="checkbox" id="st-holidays" ${settings.skipHolidays === false ? '' : 'checked'}>
-      Pular feriados federais
-    </label>
-    <p style="font-size:12.5px; color:var(--muted); margin:6px 0 0;">Desmarque se sua faculdade tiver aula em algum feriado.</p>
-    <button class="btn btn-primary" id="st-save" style="width:100%; margin-top:14px;">Salvar</button>
+let onlyAbsences = false;
+function openDetailSheet(subjectId){
+  const s = findSubject(subjectId);
+  if(!s) return;
+  const st = computeStats(s);
+  const all = state.records.filter(r => r.subjectId === subjectId).sort((a,b) => b.date.localeCompare(a.date));
+  const shown = onlyAbsences ? all.filter(r => r.type === 'falta') : all;
+  openSheet(s.name, `
+    <div class="${st.status}"><div class="track" style="margin-top:4px"><div class="fill" style="width:${st.pct}%"></div></div>
+      <p class="caption">${st.used} de ${st.max} faltas usadas, ${Math.abs(st.left)} ${leftLabel(st)}</p></div>
+    <span class="label">Histórico</span>
+    ${all.length ? `<div class="seg" id="d-filter" style="margin-bottom:12px"><button type="button" class="${onlyAbsences ? '' : 'active'}">Tudo</button><button type="button" class="${onlyAbsences ? 'active' : ''}">Só faltas</button></div>` : ''}
+    ${shown.length ? `<div class="panel log" style="padding-top:0">${shown.map(r => recordRow(r, dateWithWeekday(r.date), r.note)).join('')}</div>`
+      : `<p class="panel none">${all.length ? 'Nenhuma falta nessa matéria.' : 'Nenhum registro ainda.'}</p>`}`,
+    `<button type="button" class="btn secondary" id="d-edit">Editar matéria</button><button type="button" class="btn primary" id="d-add">Marcar um dia</button>`);
+  const back = () => openDetailSheet(subjectId);
+  $('sheet').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openRecordSheet(subjectId, b.dataset.date, back));
+  if(all.length) $('d-filter').querySelectorAll('button').forEach((b,i) => b.onclick = () => { onlyAbsences = i === 1; back(); });
+  $('d-edit').onclick = () => openSubjectForm(s);
+  $('d-add').onclick = () => openRecordSheet(subjectId, nearestClassDay(todayISO(), -1), back, true);
+}
 
-    <label style="margin-top:24px;">Backup dos dados</label>
-    <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">Baixe um arquivo com tudo que você cadastrou, pra não perder nada se trocar de site.</p>
-    <button class="btn btn-secondary" id="st-export" style="width:100%;">Baixar backup</button>
+function openSubjectForm(s){
+  let slots = JSON.parse(JSON.stringify(s && s.slots || {}));
+  // dias cadastrados antes dos códigos, com horário livre: ficam como estão até a pessoa trocar
+  let legacy = {};
+  if(s) (s.days || []).forEach(d => { if(!slots[d] && CLASS_DAYS.includes(d)) legacy[d] = (s.times && s.times[d]) || ''; });
+  let openDay = null;
 
-    <label for="st-import-file" style="margin-top:14px;">Importar backup</label>
-    <input type="file" id="st-import-file" accept="application/json">
+  openSheet(s ? 'Editar matéria' : 'Nova matéria', `
+    <label class="label" for="f-name">Nome da matéria</label>
+    <input class="text" type="text" id="f-name" value="${escapeHtml(s ? s.name : '')}" placeholder="Autômatos" autocomplete="off">
+    <label class="label" for="f-max">Quantas faltas você pode ter?</label>
+    <input class="text" type="number" inputmode="numeric" id="f-max" min="1" value="${s ? s.maxFaltas : ''}" placeholder="11">
+    <label class="label" for="f-code">Código do horário no SIGAA</label>
+    <input class="text" type="text" id="f-code" value="${codeOf(slots)}" placeholder="24M12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <p class="hint" id="f-msg"></p>
+    <span class="label">Ou monte pelos dias</span>
+    <div class="group" id="f-grid"></div>
+    ${s ? '<button type="button" class="btn danger-link" id="f-delete">Excluir matéria</button>' : ''}`,
+    `<button type="button" class="btn secondary" id="f-cancel">Cancelar</button><button type="button" class="btn primary" id="f-save">Salvar</button>`);
 
-    <button class="btn btn-secondary" id="st-refresh" style="width:100%; margin-top:24px;">Atualizar app</button>
-    <p style="font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0;">Versão ${APP_VERSION}</p>
-  `);
-  document.getElementById('st-refresh').onclick = () => {
-    location.href = location.pathname + '?v=' + Date.now();
+  const finish = s ? () => openDetailSheet(s.id) : closeSheet;
+  const code = $('f-code'), grid = $('f-grid');
+  const message = (text, bad) => { $('f-msg').textContent = text; $('f-msg').classList.toggle('bad', !!bad); };
+  const help = () => message('Se tiver mais de um, separe com espaço: 24M12 6T45.');
+
+  function drawGrid(){
+    grid.innerHTML = CLASS_DAYS.map(d => {
+      const has = slots[d] || d in legacy, open = openDay === d;
+      const label = slots[d] ? slotsLabel(slots[d]) : legacy[d] || '';
+      return `<div class="wd ${has ? 'on' : ''}">
+        <button type="button" class="wd-head" data-day="${d}" aria-expanded="${open}"><span>${WEEKDAY_LONG[d]}</span><em>${label}</em>${icon(open ? 'up' : 'down', 18)}</button>
+        ${open ? `<div class="slots">${Object.keys(TURNS).map(t => `<div class="turn">${TURNS[t]}${SLOT_ORDER.filter(k => k[0] === t).map(k => {
+          const on = (slots[d] || []).includes(k);
+          return `<button type="button" data-slot="${k}" class="${on ? 'active' : ''}" aria-pressed="${on}" aria-label="${TURNS[t]} ${k[1]}, ${SLOTS[k].join(' às ')}">${k[1]}</button>`;
+        }).join('')}</div>`).join('')}${has ? '<button type="button" class="link-btn" data-clear>Tirar esse dia</button>' : ''}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  help(); drawGrid();
+
+  grid.onclick = e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.dataset.day){ openDay = openDay === +b.dataset.day ? null : +b.dataset.day; drawGrid(); return; }
+    delete legacy[openDay];
+    if(b.dataset.slot){
+      const now = slots[openDay] || [], k = b.dataset.slot;
+      const next = sortSlots(now.includes(k) ? now.filter(x => x !== k) : [...now, k]);
+      if(next.length) slots[openDay] = next; else delete slots[openDay];
+    } else delete slots[openDay];
+    code.value = codeOf(slots); help(); drawGrid();
   };
-
-  document.getElementById('st-save').onclick = async () => {
-    const start = document.getElementById('st-start').value;
-    const end = document.getElementById('st-end').value;
-    if(start && end && start > end){ showToast('A data de início deve vir antes da de fim.'); return; }
-    state.settings = { ...state.settings, start: start || '', end: end || '', skipHolidays: document.getElementById('st-holidays').checked };
-    await saveData();
-    if(currentDay && start && currentDay < start) currentDay = start;
-    if(currentDay && end && currentDay > end) currentDay = end;
-    if(currentDay && isNonClassDay(currentDay)) currentDay = nearestClassDay(currentDay, -1);
-    render();
-    closeOverlay();
+  code.oninput = () => {
+    const res = parseCode(code.value);
+    help();
+    if(res.error) return;
+    slots = res.slots;
+    if(code.value.trim()) legacy = {};
+    drawGrid();
   };
+  code.onchange = () => { const res = parseCode(code.value); if(res.error) message(res.error, true); };
 
-  document.getElementById('st-export').onclick = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `faltometro-backup-${todayISO()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  $('f-cancel').onclick = finish;
+  $('f-save').onclick = () => {
+    const name = $('f-name').value.trim(), maxFaltas = parseInt($('f-max').value, 10), res = parseCode(code.value);
+    if(!name){ showToast('Digite o nome da matéria.'); $('f-name').focus(); return; }
+    if(!(maxFaltas > 0)){ showToast('Informe o limite de faltas.'); $('f-max').focus(); return; }
+    if(res.error){ message(res.error, true); showToast('Confira o código do horário.'); code.focus(); return; }
+    const data = { name, maxFaltas, slots, days:[], times:{} };
+    CLASS_DAYS.forEach(d => {
+      if(!slots[d] && !(d in legacy)) return;
+      data.days.push(d);
+      const start = slots[d] ? SLOTS[slots[d][0]][0] : legacy[d];
+      if(start) data.times[d] = start;
+    });
+    if(s) Object.assign(s, data); else state.subjects.push({ id: uid(), ...data });
+    saveData(); render(); finish();
   };
-
-  document.getElementById('st-import-file').onchange = (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try{
-        const imported = JSON.parse(reader.result);
-        if(!imported.subjects || !imported.records){ showToast('Arquivo inválido.'); return; }
-        if(!confirm('Isso substitui todos os dados atuais pelos do backup. Continuar?')) return;
-        state = imported;
-        await saveData();
-        render();
-        closeOverlay();
-      }catch(err){
-        showToast('Não consegui ler esse arquivo.');
-      }
-    };
-    reader.readAsText(file);
+  if(s) $('f-delete').onclick = () => {
+    if(!confirm(`Excluir "${s.name}" e todo o histórico dela?`)) return;
+    state.subjects = state.subjects.filter(x => x.id !== s.id);
+    state.records = state.records.filter(r => r.subjectId !== s.id);
+    saveData(); render(); closeSheet();
   };
 }
 
 function openReorderSheet(){
-  openOverlay(`
-    <h2>Reordenar matérias</h2>
-    <div id="reorder-list"></div>
-    <button class="btn btn-primary" id="reorder-done" style="width:100%; margin-top:16px;">Concluído</button>
-  `);
-  renderReorderList();
-  document.getElementById('reorder-done').onclick = closeOverlay;
-}
-
-function renderReorderList(){
-  const container = document.getElementById('reorder-list');
-  container.innerHTML = state.subjects.map((s, i) => `
-    <div class="reorder-item">
-      <span class="name">${escapeHtml(s.name)}</span>
-      <div class="reorder-arrows">
-        <button data-move="up" data-index="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover pra cima">▲</button>
-        <button data-move="down" data-index="${i}" ${i === state.subjects.length - 1 ? 'disabled' : ''} aria-label="Mover pra baixo">▼</button>
-      </div>
-    </div>`).join('');
-  container.querySelectorAll('[data-move]').forEach(btn => {
-    btn.onclick = async () => {
-      const i = parseInt(btn.getAttribute('data-index'));
-      const dir = btn.getAttribute('data-move') === 'up' ? -1 : 1;
-      const j = i + dir;
-      if(j < 0 || j >= state.subjects.length) return;
-      [state.subjects[i], state.subjects[j]] = [state.subjects[j], state.subjects[i]];
-      await saveData();
-      renderReorderList();
-      render();
-    };
+  const n = state.subjects.length;
+  const top = $('overlay').classList.contains('hidden') ? 0 : $('sheet').querySelector('.s-body').scrollTop;
+  openSheet('Reordenar matérias', `<div class="group">${state.subjects.map((s,i) => `<div class="reorder"><span>${escapeHtml(s.name)}</span>
+    <button type="button" class="icon-btn" data-move="-1" data-i="${i}" aria-label="Subir ${escapeHtml(s.name)}" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
+    <button type="button" class="icon-btn" data-move="1" data-i="${i}" aria-label="Descer ${escapeHtml(s.name)}" ${i === n-1 ? 'disabled' : ''}>${icon('down')}</button></div>`).join('')}</div>`,
+    `<button type="button" class="btn primary" id="o-done">Concluído</button>`);
+  $('sheet').querySelector('.s-body').scrollTop = top;
+  $('o-done').onclick = closeSheet;
+  $('sheet').querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = i + +b.dataset.move, a = state.subjects;
+    [a[i], a[j]] = [a[j], a[i]];
+    saveData(); render(); openReorderSheet();
   });
 }
 
-function escapeHtml(str){
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
-
-let lockedScrollY = 0;
-function lockBodyScroll(){
-  if(document.body.classList.contains('locked')) return;
-  lockedScrollY = window.scrollY || 0;
-  document.body.style.top = `-${lockedScrollY}px`;
-  document.body.classList.add('locked');
-}
-function unlockBodyScroll(){
-  if(!document.body.classList.contains('locked')) return;
-  document.body.classList.remove('locked');
-  document.body.style.top = '';
-  window.scrollTo(0, lockedScrollY);
-}
-
-function openOverlay(html){
-  lockBodyScroll();
-  document.getElementById('sheet').innerHTML = `<div class="sheet-handle"></div>${html}`;
-  document.getElementById('overlay').classList.remove('hidden');
-  document.getElementById('sheet').scrollTop = 0;
-  attachSheetDrag();
-}
-function closeOverlay(){
-  unlockBodyScroll();
-  document.getElementById('overlay').classList.add('hidden');
-  const sheet = document.getElementById('sheet');
-  sheet.style.transform = '';
-  sheet.style.transition = '';
-}
-
-let dragStartY = null;
-let dragDeltaY = 0;
-function attachSheetDrag(){
-  const handle = document.querySelector('.sheet-handle');
-  const header = document.querySelector('#sheet h2');
-  const sheet = document.getElementById('sheet');
-  if(!sheet) return;
-  const dragTargets = [handle, header].filter(Boolean);
-
-  dragTargets.forEach(target => {
-    target.addEventListener('touchstart', (e) => {
-      dragStartY = e.touches[0].clientY;
-      dragDeltaY = 0;
-      sheet.style.transition = 'none';
-    }, { passive:true });
-    target.addEventListener('touchmove', (e) => {
-      if(dragStartY === null) return;
-      dragDeltaY = e.touches[0].clientY - dragStartY;
-      if(dragDeltaY > 0) sheet.style.transform = `translateY(${dragDeltaY}px)`;
-    }, { passive:true });
-    target.addEventListener('touchend', () => {
-      sheet.style.transition = 'transform .2s';
-      if(dragDeltaY > 80){
-        closeOverlay();
-      } else {
-        sheet.style.transform = '';
-      }
-      dragStartY = null;
-      dragDeltaY = 0;
-    });
-  });
-}
-
-const WEEKDAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-
-function scheduleRowsHtml(prefix, subjectDays, subjectTimes){
-  return WEEKDAY_NAMES.map((d,i) => {
-    const checked = subjectDays.includes(i);
-    const time = (subjectTimes && subjectTimes[i]) || '';
-    return `
-    <div class="day-schedule-row">
-      <label class="day-check">
-        <input type="checkbox" id="${prefix}-day-${i}" data-day="${i}" ${checked ? 'checked' : ''}>
-        ${d}
-      </label>
-      <input type="time" id="${prefix}-time-${i}" data-time="${i}" value="${time}" style="${checked ? '' : 'visibility:hidden;'}">
-    </div>`;
-  }).join('');
-}
-
-function attachScheduleToggles(prefix){
-  WEEKDAY_NAMES.forEach((d,i) => {
-    const cb = document.getElementById(`${prefix}-day-${i}`);
-    const time = document.getElementById(`${prefix}-time-${i}`);
-    if(!cb || !time) return;
-    cb.addEventListener('change', () => {
-      time.style.visibility = cb.checked ? 'visible' : 'hidden';
-    });
-  });
-}
-
-function readSchedule(prefix){
-  const days = [];
-  const times = {};
-  WEEKDAY_NAMES.forEach((d,i) => {
-    const cb = document.getElementById(`${prefix}-day-${i}`);
-    const time = document.getElementById(`${prefix}-time-${i}`);
-    if(cb && cb.checked){
-      days.push(i);
-      if(time && time.value) times[i] = time.value;
-    }
-  });
-  return { days, times };
-}
-
-function timeToMinutes(t){
-  if(!t) return null;
-  const [h,m] = t.split(':').map(Number);
-  return h*60 + m;
-}
-
-function openAddSubjectSheet(){
-  openOverlay(`
-    <h2>Nova matéria</h2>
-    <label for="f-name">Nome da matéria</label>
-    <input type="text" id="f-name" placeholder="Automatos">
-    <label for="f-max">Quantas faltas você pode ter nessa matéria?</label>
-    <input type="number" id="f-max" min="1" placeholder="11">
-    <label>Em quais dias e horários você tem essa matéria?</label>
-    <div class="day-schedule">${scheduleRowsHtml('f', [], {})}</div>
-    <div class="sheet-actions">
-      <button class="btn btn-secondary" id="cancel-add">Cancelar</button>
-      <button class="btn btn-primary" id="save-add">Salvar matéria</button>
+function openNewTermSheet(){
+  const has = state.subjects.length || state.records.length;
+  openSheet('Novo semestre', `
+    ${has ? '<div class="banner">Isso apaga todas as matérias e o histórico de faltas. Não dá pra desfazer.</div>' : ''}
+    <div class="two spaced">
+      <div><span class="label">Início</span>${pickField({ type:'date', id:'n-start', label:'Início do semestre' })}</div>
+      <div><span class="label">Fim</span>${pickField({ type:'date', id:'n-end', label:'Fim do semestre' })}</div>
     </div>
-  `);
-  attachScheduleToggles('f');
-  document.getElementById('cancel-add').onclick = closeOverlay;
-  document.getElementById('save-add').onclick = async () => {
-    const name = document.getElementById('f-name').value.trim();
-    const maxFaltas = parseInt(document.getElementById('f-max').value);
-    const { days, times } = readSchedule('f');
-    if(!name){ showToast('Digite o nome da matéria.'); return; }
-    if(!maxFaltas || maxFaltas <= 0){ showToast('Informe o limite de faltas.'); return; }
-    state.subjects.push({ id: uid(), name, maxFaltas, days, times });
-    await saveData();
-    render();
-    closeOverlay();
+    <p class="hint">Se ainda não souber as datas, deixe em branco e defina depois nas configurações.</p>`,
+    `<button type="button" class="btn secondary" id="n-cancel">Cancelar</button><button type="button" class="btn ${has ? 'danger-fill' : 'primary'}" id="n-go">${has ? 'Apagar e começar' : 'Começar'}</button>`);
+  $('n-cancel').onclick = closeSheet;
+  $('n-go').onclick = () => {
+    const start = $('n-start').value, end = $('n-end').value;
+    if(start && end && start > end){ showToast('A data de início deve vir antes da de fim.'); return; }
+    state = { ...state, subjects:[], records:[], settings:{ ...state.settings, start, end } };
+    currentDay = null; historyOpen = false; activeTab = 'subjects';
+    saveData(); render(); goToTop(); closeSheet();
   };
 }
 
-function openDetailSheet(subjectId){
-  const s = state.subjects.find(x => x.id === subjectId);
-  if(!s) return;
-  const sDays = s.days || [];
-  const sTimes = s.times || {};
-  const recs = state.records.filter(r => r.subjectId === subjectId).sort((a,b)=> b.date.localeCompare(a.date));
-  const histHtml = recs.length ? recs.map(r => `
-      <div class="hist-item" data-edit-date="${r.date}">
-        <div class="hist-left">
-          <span class="tag ${r.type}">${r.type === 'falta' ? 'Falta' : 'Presença'}</span>
-          <span>${formatDateBR(r.date)}${r.note ? ' — ' + escapeHtml(r.note) : ''}</span>
-        </div>
-        <span class="hist-chevron">›</span>
-      </div>`).join('') : `<p class="hist-empty">Nenhum registro ainda.</p>`;
-
-  openOverlay(`
-    <h2>Editar matéria</h2>
-    <label for="e-name">Nome da matéria</label>
-    <input type="text" id="e-name" value="${escapeHtml(s.name)}">
-    <label for="e-max">Limite de faltas</label>
-    <input type="number" id="e-max" min="1" value="${s.maxFaltas}">
-    <label>Em quais dias e horários você tem essa matéria?</label>
-    <div class="day-schedule">${scheduleRowsHtml('e', sDays, sTimes)}</div>
-    <button class="btn btn-primary" id="save-edit" style="width:100%; margin-top:12px;">Salvar alterações</button>
-
-    <label for="add-date" style="margin-top:22px;">Registrar em outra data</label>
-    <div class="row">
-      <div><input type="date" id="add-date" value="${todayISO()}" max="${todayISO()}"></div>
-      <div>
-        <select id="add-type">
-          <option value="falta">Falta</option>
-          <option value="presenca">Presença</option>
-        </select>
-      </div>
+function openSettingsSheet(){
+  const c = state.settings;
+  openSheet('Configurações', `
+    <div class="two">
+      <div><span class="label">Início do semestre</span>${pickField({ type:'date', id:'st-start', value:c.start, label:'Início do semestre' })}</div>
+      <div><span class="label">Fim do semestre</span>${pickField({ type:'date', id:'st-end', value:c.end, label:'Fim do semestre' })}</div>
     </div>
-    <label for="add-note" style="margin-top:10px;">Observação (opcional)</label>
-    <input type="text" id="add-note" placeholder="não teve aula, paralisação...">
-    <button class="btn btn-secondary" id="add-record" style="width:100%; margin-top:10px;">Adicionar registro</button>
+    <p class="hint">A aba Por dia só navega entre essas datas.</p>
+    <div class="group spaced"><label class="check"><input type="checkbox" id="st-holidays" ${c.skipHolidays === false ? '' : 'checked'}>Pular feriados federais</label></div>
+    <p class="hint">Desmarque se você tiver aula em feriado.</p>
+    <button type="button" class="btn secondary spaced" id="st-new">Começar novo semestre</button>
+    <span class="label" style="margin-top:28px">Backup</span>
+    <div class="two"><button type="button" class="btn secondary" id="st-export">Baixar</button><button type="button" class="btn secondary" id="st-import">Importar</button></div>
+    <input type="file" id="st-file" accept="application/json,.json" hidden>
+    <p class="hint">Seus dados ficam só neste celular. O backup serve pra levar tudo pra outro.</p>
+    <button type="button" class="btn secondary" id="st-refresh" style="margin-top:28px">Atualizar app</button>
+    <p class="hint" style="text-align:center">Versão ${APP_VERSION}</p>`,
+    `<button type="button" class="btn secondary" id="st-cancel">Cancelar</button><button type="button" class="btn primary" id="st-save">Salvar</button>`);
 
-    <p class="hist-title">Histórico</p>
-    <div id="hist-list">${histHtml}</div>
-
-    <button class="btn-text-danger" id="delete-subject">Excluir matéria</button>
-  `);
-
-  attachScheduleToggles('e');
-
-  document.getElementById('save-edit').onclick = async () => {
-    const name = document.getElementById('e-name').value.trim();
-    const maxFaltas = parseInt(document.getElementById('e-max').value);
-    const { days, times } = readSchedule('e');
-    if(!name){ showToast('Digite o nome da matéria.'); return; }
-    if(!maxFaltas || maxFaltas <= 0){ showToast('Informe um limite válido.'); return; }
-    s.name = name;
-    s.maxFaltas = maxFaltas;
-    s.days = days;
-    s.times = times;
-    await saveData();
-    render();
-    closeOverlay();
+  $('st-cancel').onclick = closeSheet;
+  $('st-new').onclick = openNewTermSheet;
+  $('st-refresh').onclick = () => { location.href = location.pathname + '?v=' + Date.now(); };
+  $('st-save').onclick = () => {
+    const start = $('st-start').value, end = $('st-end').value;
+    if(start && end && start > end){ showToast('A data de início deve vir antes da de fim.'); return; }
+    state.settings = { ...c, start, end, skipHolidays: $('st-holidays').checked };
+    if(currentDay && isNonClassDay(currentDay)) currentDay = nearestClassDay(currentDay, -1);
+    saveData(); render(); closeSheet();
   };
-
-  document.getElementById('add-record').onclick = async () => {
-    const date = document.getElementById('add-date').value;
-    const type = document.getElementById('add-type').value;
-    const note = document.getElementById('add-note').value.trim();
-    if(!date){ showToast('Escolha uma data.'); return; }
-    if(isNonClassDay(date)){ showToast(nonClassReason(date)); return; }
-    upsertRecord(subjectId, date, type, note);
-    await saveData();
-    render();
-    openDetailSheet(subjectId);
+  $('st-export').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+    a.download = `faltometro-backup-${todayISO()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };
-
-  document.getElementById('hist-list').querySelectorAll('[data-edit-date]').forEach(item => {
-    item.onclick = () => {
-      const date = item.getAttribute('data-edit-date');
-      openDaySubjectSheet(subjectId, date, () => openDetailSheet(subjectId));
-    };
-  });
-
-  document.getElementById('delete-subject').onclick = async () => {
-    if(!confirm(`Excluir "${s.name}" e todo o histórico dela?`)) return;
-    state.subjects = state.subjects.filter(x => x.id !== subjectId);
-    state.records = state.records.filter(r => r.subjectId !== subjectId);
-    await saveData();
-    render();
-    closeOverlay();
+  $('st-import').onclick = () => $('st-file').click();
+  $('st-file').onchange = async e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    e.target.value = '';
+    let data;
+    try{ data = JSON.parse(await file.text()); }catch(err){ showToast('Não consegui ler esse arquivo.'); return; }
+    if(!data || !Array.isArray(data.subjects) || !Array.isArray(data.records)){ showToast('Esse arquivo não é um backup do Faltômetro.'); return; }
+    if(!confirm('Isso substitui todos os dados atuais pelos do backup. Continuar?')) return;
+    state = { ...data, settings: data.settings || {} };
+    saveData(); render(); closeSheet();
   };
 }
 
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    activeTab = btn.getAttribute('data-tab');
-    render();
-  });
+// ---------- eventos ----------
+function goToTop(){ $('scroll').scrollTop = 0; }
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  activeTab = b.dataset.tab;
+  try{ localStorage.setItem(TAB_KEY, activeTab); }catch(e){}
+  render(); goToTop();
 });
 
-document.getElementById('list').addEventListener('click', async (e) => {
-  const historyToggle = e.target.closest('#toggle-history');
-  if(historyToggle){
-    historyOpen = !historyOpen;
-    render();
-    return;
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.subject){ onlyAbsences = false; openDetailSheet(b.dataset.subject); }
+  else if(b.dataset.edit) openRecordSheet(b.dataset.edit, b.dataset.date);
+  else if(b.dataset.mark){ upsertRecord(b.dataset.mark, currentDay, b.dataset.type); saveData(); render(); }
+  else if(b.dataset.nav){
+    const { first, last } = dayRange();
+    const d = nearestClassDay(shiftISODate(currentDay, +b.dataset.nav), +b.dataset.nav);
+    if(d > last || (first && d < first)) return;
+    currentDay = d; render();
   }
-  const navBtn = e.target.closest('[data-nav]');
-  if(navBtn){
-    const delta = parseInt(navBtn.getAttribute('data-nav'));
-    const settings = state.settings || {};
-    const minDate = settings.start || null;
-    const maxDate = settings.end && settings.end < todayISO() ? settings.end : todayISO();
-    let iso = currentDay;
-    do {
-      iso = shiftISODate(iso, delta);
-    } while(isNonClassDay(iso));
-    if(delta > 0 && iso > maxDate) return;
-    if(delta < 0 && minDate && iso < minDate) return;
-    currentDay = iso;
-    render();
-    return;
-  }
-  const dayBox = e.target.closest('[data-open-day]');
-  if(dayBox){
-    openDaySubjectSheet(dayBox.getAttribute('data-open-day'));
-    return;
-  }
-  const dayActionBtn = e.target.closest('[data-day-action]');
-  if(dayActionBtn){
-    const id = dayActionBtn.getAttribute('data-id');
-    const type = dayActionBtn.getAttribute('data-day-action');
-    const existing = state.records.find(r => r.subjectId === id && r.date === currentDay);
-    const s = state.subjects.find(x => x.id === id);
-    if(existing && existing.type === type){
-      removeRecordForDate(id, currentDay);
-      await saveData();
-      render();
-    } else {
-      upsertRecord(id, currentDay, type);
-      await saveData();
-      render();
-    }
-    return;
-  }
-  const logItem = e.target.closest('[data-jump]');
-  if(logItem){
-    currentDay = logItem.getAttribute('data-jump');
-    render();
-    return;
-  }
+  else if(b.id === 'go-last'){ currentDay = dayRange().last; render(); }
+  else if(b.id === 'toggle-history'){ historyOpen = !historyOpen; render(); }
+  else if(b.id === 'open-reorder') openReorderSheet();
+  else if(b.id === 'new-term') openNewTermSheet();
 });
 
-document.getElementById('list').addEventListener('change', async (e) => {
-  if(e.target.id === 'day-pick'){
-    const val = e.target.value;
-    const settings = state.settings || {};
-    const minDate = settings.start || null;
-    const maxDate = settings.end && settings.end < todayISO() ? settings.end : todayISO();
-    if(!val){ e.target.value = currentDay; return; }
-    if(val > maxDate){ e.target.value = currentDay; return; }
-    if(minDate && val < minDate){ e.target.value = currentDay; return; }
-    if(isNonClassDay(val)){
-      showToast(nonClassReason(val));
-      e.target.value = currentDay;
-      return;
-    }
-    currentDay = val;
-    render();
-  }
+$('list').addEventListener('change', e => {
+  if(e.target.id !== 'day-pick') return;
+  const v = e.target.value, { first, last } = dayRange();
+  if(v && isNonClassDay(v)) showToast(nonClassReason(v));
+  else if(v && (v > last || (first && v < first))) showToast(v > todayISO() ? 'Esse dia ainda não chegou.' : 'Esse dia está fora do semestre.');
+  else if(v) currentDay = v;
+  render();
 });
 
-document.getElementById('settings-btn').addEventListener('click', openSettingsSheet);
+$('settings-btn').onclick = openSettingsSheet;
+$('fab').onclick = () => openSubjectForm();
+$('overlay').addEventListener('click', e => { if(e.target.id === 'overlay') closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
 
-document.getElementById('fab').addEventListener('click', openAddSubjectSheet);
-document.getElementById('overlay').addEventListener('click', (e) => {
-  if(e.target.id === 'overlay') closeOverlay();
+// Se o app ficou aberto de um dia pro outro, volta pro dia atual
+let lastSeen = todayISO();
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden || lastSeen === todayISO()) return;
+  lastSeen = todayISO(); currentDay = null; render();
 });
 
-document.getElementById('list').addEventListener('click', async (e) => {
-  const reorderBtn = e.target.closest('#open-reorder');
-  if(reorderBtn){
-    openReorderSheet();
-    return;
-  }
-  const card = e.target.closest('.card');
-  if(card){
-    openDetailSheet(card.getAttribute('data-id'));
-  }
-});
+$('settings-btn').innerHTML = icon('gear', 22);
+$('fab').innerHTML = icon('plus') + 'Nova matéria';
 
 (async function init(){
   await loadData();
-  currentDay = nearestClassDay(todayISO(), -1);
+  try{ if(state.subjects.length && localStorage.getItem(TAB_KEY) === 'day') activeTab = 'day'; }catch(e){}
   render();
 })();
 </script>
