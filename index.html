@@ -179,7 +179,8 @@
   .tag{font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:20px;}
   .tag.falta{background:var(--danger-bg); color:var(--danger);}
   .tag.presenca{background:var(--accent-bg); color:var(--accent-dark);}
-  .hist-del{background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; padding:4px 6px;}
+  .hist-item[data-edit-date]{cursor:pointer;}
+  .hist-chevron{color:var(--muted); font-size:20px; padding:0 4px;}
   .hist-empty{font-size:13.5px; color:var(--muted); padding:8px 0;}
 
   .tabs{display:flex; gap:8px; margin-bottom:14px;}
@@ -307,9 +308,58 @@ function shiftISODate(iso, delta){
   return local.toISOString().slice(0,10);
 }
 
-function nearestWeekday(iso){
+function easterISO(year){
+  const a = year % 19, b = Math.floor(year/100), c = year % 100;
+  const d = Math.floor(b/4), e = b % 4, f = Math.floor((b+8)/25);
+  const g = Math.floor((b-f+1)/3);
+  const hh = (19*a + b - d - g + 15) % 30;
+  const i = Math.floor(c/4), k = c % 4;
+  const l = (32 + 2*e + 2*i - hh - k) % 7;
+  const m = Math.floor((a + 11*hh + 22*l)/451);
+  const month = Math.floor((hh + l - 7*m + 114)/31);
+  const day = ((hh + l - 7*m + 114) % 31) + 1;
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+const holidayCache = {};
+function holidaysOf(year){
+  if(holidayCache[year]) return holidayCache[year];
+  const fixed = [
+    ['01-01','Confraternização Universal'],
+    ['04-21','Tiradentes'],
+    ['05-01','Dia do Trabalho'],
+    ['09-07','Independência do Brasil'],
+    ['10-12','Nossa Senhora Aparecida'],
+    ['11-02','Finados'],
+    ['11-15','Proclamação da República'],
+    ['11-20','Consciência Negra'],
+    ['12-25','Natal']
+  ];
+  const map = {};
+  fixed.forEach(([md, name]) => { map[`${year}-${md}`] = name; });
+  map[shiftISODate(easterISO(year), -2)] = 'Sexta-feira Santa';
+  holidayCache[year] = map;
+  return map;
+}
+
+function holidayName(iso){
+  if(state.settings && state.settings.skipHolidays === false) return null;
+  return holidaysOf(parseInt(iso.slice(0,4), 10))[iso] || null;
+}
+
+function isNonClassDay(iso){
+  return isWeekend(iso) || !!holidayName(iso);
+}
+
+function nonClassReason(iso){
+  if(isWeekend(iso)) return 'Sem aula nos fins de semana.';
+  const hol = holidayName(iso);
+  return hol ? `Feriado: ${hol}.` : '';
+}
+
+function nearestClassDay(iso, dir){
   let d = iso;
-  while(isWeekend(d)) d = shiftISODate(d, -1);
+  while(isNonClassDay(d)) d = shiftISODate(d, dir || -1);
   return d;
 }
 
@@ -442,9 +492,9 @@ function renderDayView(){
   const minDate = settings.start || null;
   const maxDate = settings.end && settings.end < todayISO() ? settings.end : todayISO();
 
-  if(!currentDay) currentDay = nearestWeekday(todayISO());
-  if(minDate && currentDay < minDate) currentDay = nearestWeekday(minDate);
-  if(currentDay > maxDate) currentDay = nearestWeekday(maxDate);
+  if(!currentDay) currentDay = nearestClassDay(maxDate, -1);
+  if(minDate && currentDay < minDate) currentDay = nearestClassDay(minDate, 1);
+  if(currentDay > maxDate) currentDay = nearestClassDay(maxDate, -1);
 
   if(state.subjects.length === 0){
     list.innerHTML = `
@@ -456,11 +506,11 @@ function renderDayView(){
   }
 
   let nextCheck = shiftISODate(currentDay, 1);
-  while(isWeekend(nextCheck)) nextCheck = shiftISODate(nextCheck, 1);
+  while(isNonClassDay(nextCheck)) nextCheck = shiftISODate(nextCheck, 1);
   const nextDisabled = nextCheck > maxDate;
 
   let prevCheck = shiftISODate(currentDay, -1);
-  while(isWeekend(prevCheck)) prevCheck = shiftISODate(prevCheck, -1);
+  while(isNonClassDay(prevCheck)) prevCheck = shiftISODate(prevCheck, -1);
   const prevDisabled = minDate ? prevCheck < minDate : false;
 
   const nav = `
@@ -541,14 +591,16 @@ function renderDayView(){
   `;
 }
 
-function openDaySubjectSheet(subjectId){
+function openDaySubjectSheet(subjectId, dateArg, onDone){
   const s = state.subjects.find(x => x.id === subjectId);
   if(!s) return;
-  const rec = state.records.find(r => r.subjectId === subjectId && r.date === currentDay);
+  const date = dateArg || currentDay;
+  const finish = onDone || closeOverlay;
+  const rec = state.records.find(r => r.subjectId === subjectId && r.date === date);
 
   openOverlay(`
     <h2>${escapeHtml(s.name)}</h2>
-    <p style="font-size:13px; color:var(--ink-soft); margin:-8px 0 16px;">${formatDateLongBR(currentDay)}</p>
+    <p style="font-size:13px; color:var(--ink-soft); margin:-8px 0 16px;">${formatDateLongBR(date)}</p>
     <div class="seg" id="ds-status" style="margin-bottom:16px;">
       <button type="button" data-set="presenca" class="${rec && rec.type==='presenca' ? 'sel-presenca' : ''}">Presença</button>
       <button type="button" data-set="falta" class="${rec && rec.type==='falta' ? 'sel-falta' : ''}">Falta</button>
@@ -569,26 +621,26 @@ function openDaySubjectSheet(subjectId){
     };
   });
 
-  document.getElementById('ds-cancel').onclick = closeOverlay;
+  document.getElementById('ds-cancel').onclick = finish;
 
   document.getElementById('ds-save').onclick = async () => {
     const chosen = document.getElementById('ds-status').querySelector('.sel-presenca, .sel-falta');
     if(!chosen){ showToast('Escolha presença ou falta.'); return; }
     const type = chosen.classList.contains('sel-falta') ? 'falta' : 'presenca';
     const note = document.getElementById('ds-note').value.trim();
-    upsertRecord(subjectId, currentDay, type, note);
+    upsertRecord(subjectId, date, type, note);
     await saveData();
     render();
-    closeOverlay();
+    finish();
   };
 
   const removeBtn = document.getElementById('ds-remove');
   if(removeBtn){
     removeBtn.onclick = async () => {
-      removeRecordForDate(subjectId, currentDay);
+      removeRecordForDate(subjectId, date);
       await saveData();
       render();
-      closeOverlay();
+      finish();
     };
   }
 }
@@ -602,6 +654,11 @@ function openSettingsSheet(){
     <label for="st-end">Fim do semestre</label>
     <input type="date" id="st-end" value="${settings.end || ''}">
     <p style="font-size:12.5px; color:var(--muted); margin:8px 0 0;">Isso limita até onde dá pra navegar na aba "Por dia".</p>
+    <label class="day-check" style="margin-top:16px;">
+      <input type="checkbox" id="st-holidays" ${settings.skipHolidays === false ? '' : 'checked'}>
+      Pular feriados federais
+    </label>
+    <p style="font-size:12.5px; color:var(--muted); margin:6px 0 0;">Desmarque se sua faculdade tiver aula em algum feriado.</p>
     <button class="btn btn-primary" id="st-save" style="width:100%; margin-top:14px;">Salvar</button>
 
     <label style="margin-top:24px;">Backup dos dados</label>
@@ -616,10 +673,11 @@ function openSettingsSheet(){
     const start = document.getElementById('st-start').value;
     const end = document.getElementById('st-end').value;
     if(start && end && start > end){ showToast('A data de início deve vir antes da de fim.'); return; }
-    state.settings = { start: start || '', end: end || '' };
+    state.settings = { ...state.settings, start: start || '', end: end || '', skipHolidays: document.getElementById('st-holidays').checked };
     await saveData();
     if(currentDay && start && currentDay < start) currentDay = start;
     if(currentDay && end && currentDay > end) currentDay = end;
+    if(currentDay && isNonClassDay(currentDay)) currentDay = nearestClassDay(currentDay, -1);
     render();
     closeOverlay();
   };
@@ -826,12 +884,12 @@ function openDetailSheet(subjectId){
   const sTimes = s.times || {};
   const recs = state.records.filter(r => r.subjectId === subjectId).sort((a,b)=> b.date.localeCompare(a.date));
   const histHtml = recs.length ? recs.map(r => `
-      <div class="hist-item">
+      <div class="hist-item" data-edit-date="${r.date}">
         <div class="hist-left">
           <span class="tag ${r.type}">${r.type === 'falta' ? 'Falta' : 'Presença'}</span>
           <span>${formatDateBR(r.date)}${r.note ? ' — ' + escapeHtml(r.note) : ''}</span>
         </div>
-        <button class="hist-del" data-del="${r.id}">Remover</button>
+        <span class="hist-chevron">›</span>
       </div>`).join('') : `<p class="hist-empty">Nenhum registro ainda.</p>`;
 
   openOverlay(`
@@ -886,19 +944,17 @@ function openDetailSheet(subjectId){
     const type = document.getElementById('add-type').value;
     const note = document.getElementById('add-note').value.trim();
     if(!date){ showToast('Escolha uma data.'); return; }
+    if(isNonClassDay(date)){ showToast(nonClassReason(date)); return; }
     upsertRecord(subjectId, date, type, note);
     await saveData();
     render();
     openDetailSheet(subjectId);
   };
 
-  document.getElementById('hist-list').querySelectorAll('[data-del]').forEach(btn => {
-    btn.onclick = async () => {
-      const id = btn.getAttribute('data-del');
-      state.records = state.records.filter(r => r.id !== id);
-      await saveData();
-      render();
-      openDetailSheet(subjectId);
+  document.getElementById('hist-list').querySelectorAll('[data-edit-date]').forEach(item => {
+    item.onclick = () => {
+      const date = item.getAttribute('data-edit-date');
+      openDaySubjectSheet(subjectId, date, () => openDetailSheet(subjectId));
     };
   });
 
@@ -935,7 +991,7 @@ document.getElementById('list').addEventListener('click', async (e) => {
     let iso = currentDay;
     do {
       iso = shiftISODate(iso, delta);
-    } while(isWeekend(iso));
+    } while(isNonClassDay(iso));
     if(delta > 0 && iso > maxDate) return;
     if(delta < 0 && minDate && iso < minDate) return;
     currentDay = iso;
@@ -981,8 +1037,8 @@ document.getElementById('list').addEventListener('change', async (e) => {
     if(!val){ e.target.value = currentDay; return; }
     if(val > maxDate){ e.target.value = currentDay; return; }
     if(minDate && val < minDate){ e.target.value = currentDay; return; }
-    if(isWeekend(val)){
-      showToast('Sem aula nos fins de semana.');
+    if(isNonClassDay(val)){
+      showToast(nonClassReason(val));
       e.target.value = currentDay;
       return;
     }
@@ -1011,8 +1067,8 @@ document.getElementById('list').addEventListener('click', async (e) => {
 });
 
 (async function init(){
-  currentDay = nearestWeekday(todayISO());
   await loadData();
+  currentDay = nearestClassDay(todayISO(), -1);
   render();
 })();
 </script>
