@@ -232,7 +232,7 @@
 <script>
 const STORAGE_KEY = 'faltometro-data';
 const TAB_KEY = 'faltometro-aba';
-const APP_VERSION = 'v5 · 24/12/2026';
+const APP_VERSION = 'v6 · 24/12/2026';
 const WEEKDAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WEEKDAY_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const CLASS_DAYS = [1,2,3,4,5];
@@ -818,6 +818,27 @@ function openNewTermSheet(){
   };
 }
 
+// Busca a página publicada sem usar o cache, compara a versão e só recarrega se mudou
+async function updateApp(){
+  const b = $('st-refresh');
+  b.disabled = true; b.textContent = 'Verificando...';
+  let found = null;
+  try{
+    const res = await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' });
+    const m = res.ok && (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    found = m ? m[1] : null;
+  }catch(e){}
+  if(found && found !== APP_VERSION){
+    b.textContent = 'Atualizando...';
+    // renova também a cópia guardada que o ícone da tela de início abre
+    await Promise.all(['./', './index.html'].map(u => fetch(u, { cache:'reload' }).catch(() => {})));
+    location.replace(location.pathname + '?v=' + Date.now());
+    return;
+  }
+  showToast(found ? 'Você já está na versão mais recente.' : 'Não consegui verificar. Confira sua internet.');
+  b.disabled = false; b.textContent = 'Atualizar app';
+}
+
 function openSettingsSheet(){
   const c = state.settings;
   openSheet('Configurações', `
@@ -839,7 +860,7 @@ function openSettingsSheet(){
 
   $('st-cancel').onclick = closeSheet;
   $('st-new').onclick = openNewTermSheet;
-  $('st-refresh').onclick = () => { location.href = location.pathname + '?v=' + Date.now(); };
+  $('st-refresh').onclick = updateApp;
   $('st-save').onclick = () => {
     const start = $('st-start').value, end = $('st-end').value;
     if(start && end && start > end){ showToast('A data de início deve vir antes da de fim.'); return; }
