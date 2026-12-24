@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#23324D">
+<meta name="theme-color" content="#F4C24B">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#F3F5F0; --paper2:#E7EBE2; --card:#FFFFFF;
+    --paper:#F3F5F0; --paper2:#E7EBE2; --sun:#F4C24B; --card:#FFFFFF;
     --ink:#23324D; --ink-soft:#4B5768; --muted:#626D5F; --line:#D7DED2; --rule:#E6EAE2;
     --accent:#3B6E62; --accent-dark:#2C544B; --accent-bg:#E3EEE9;
     --warn:#C9822B; --warn-dark:#83500F; --warn-bg:#FBEEDC;
@@ -39,9 +39,15 @@
 
   #app{position:fixed; inset:0; display:flex; flex-direction:column;}
   .wrap{width:100%; max-width:480px; margin:0 auto; padding:0 18px;}
-  .topbar{flex:0 0 auto; padding-top:calc(var(--top) + 14px); padding-bottom:12px; border-bottom:1px solid var(--line);}
+  .topbar{flex:0 0 auto; padding-top:calc(var(--top) + 14px); padding-bottom:14px; background:var(--sun);}
+  .topbar .icon-btn{background:rgba(255,255,255,.45); border:none; color:var(--ink);}
+  .topbar .tabs{background:rgba(35,50,77,.13);}
+  .topbar .tabs button{color:var(--ink);}
+  .topbar .tabs button.active{color:#fff;}
   .title-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-  .title-row h1{font-size:28px; font-weight:700; line-height:1.1;}
+  .title-row h1{font-size:32px; font-weight:700; line-height:1; display:flex; align-items:flex-end;}
+  .title-row h1 svg{height:52px; width:auto; margin-right:1px;}
+  .title-row h1 span{padding-bottom:1px;}
   .icon-btn{
     width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card);
     color:var(--ink-soft); display:flex; align-items:center; justify-content:center; padding:0; flex:0 0 auto;
@@ -66,6 +72,15 @@
 
   .panel{background:var(--card); border:1px solid var(--line); border-radius:16px;}
   .empty{padding:32px 22px; text-align:center;}
+  .face{border-radius:22.5%; background:var(--sun);}
+  .empty .face{margin:0 auto 18px;}
+  .eyes{transform-box:fill-box; transform-origin:center; animation:blink 5.5s infinite;}
+  @keyframes blink{0%,95%,100%{transform:scaleY(1);} 97.5%{transform:scaleY(.08);}}
+  @media (prefers-reduced-motion:reduce){.eyes{animation:none;}}
+  .mood{display:flex; align-items:center; gap:14px; margin-top:4px;}
+  .mood > div{flex:1; min-width:0;}
+  .mood strong{display:block; font-size:16px; font-weight:600; line-height:1.3;}
+  .mood .track{margin:9px 0 6px;}
   .empty h2{font-size:20px; margin-bottom:8px;}
   .empty p{font-size:15px; color:var(--ink-soft); line-height:1.5;}
   .banner{background:var(--warn-bg); color:var(--warn-dark); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.45;}
@@ -221,7 +236,7 @@
 <body>
 <div id="app">
   <header class="topbar"><div class="wrap">
-    <div class="title-row"><h1>Faltômetro</h1><button type="button" class="icon-btn" id="settings-btn" aria-label="Configurações"></button></div>
+    <div class="title-row"><h1 aria-label="Faltômetro" id="brand"></h1><button type="button" class="icon-btn" id="settings-btn" aria-label="Configurações"></button></div>
     <div class="tabs"><button type="button" data-tab="subjects">Matérias</button><button type="button" data-tab="day">Por dia</button></div>
   </div></header>
   <div class="scroll" id="scroll"><main class="wrap" id="list"></main></div>
@@ -232,7 +247,7 @@
 <script>
 const STORAGE_KEY = 'faltometro-data';
 const TAB_KEY = 'faltometro-aba';
-const APP_VERSION = 'v6 · 24/12/2026';
+const APP_VERSION = 'v7 · 24/12/2026';
 const WEEKDAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WEEKDAY_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const CLASS_DAYS = [1,2,3,4,5];
@@ -449,6 +464,31 @@ function icon(name, size){
   }[name];
   return `<svg width="${size||20}" height="${size||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
+// O F do Faltômetro. O braço levantado é o "presente!" da chamada.
+function mascot(mood){
+  const ink = '#23324D', white = '#fff', red = '#D9503F';
+  const line = (d, w, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const eyes = (dx, dy) => `<g class="eyes">${[222,314].map(x => `<circle cx="${x}" cy="142" r="33" fill="${white}"/><circle cx="${x+dx}" cy="${142+dy}" r="17" fill="${ink}"/>`).join('')}</g>`;
+  const face = {
+    happy: eyes(12,-4) + `<path d="M246 187H294A24 24 0 0 1 246 187Z" fill="${red}" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>`,
+    worried: eyes(12,8) + line('M196 98L238 88M298 88L340 98', 11, white) + line('M244 197q13 -12 26 0t26 0', 11, white),
+    sad: eyes(-4,13) + line('M196 100L240 84M296 84L340 100', 11, white) + line('M244 203Q270 180 296 203', 12, white),
+    sleep: line('M192 144Q222 170 252 144M284 144Q314 170 344 144', 12, white) + `<ellipse cx="268" cy="196" rx="13" ry="10" fill="${red}"/>`
+  }[mood];
+  const arm = { happy:'M190 306L272 386L432 236', worried:'M190 306L290 372L392 316', sad:'M190 320L290 356L330 452', sleep:'M190 320L300 350L330 452' }[mood];
+  return `<g transform="rotate(-4 256 256)">${line('M168 560V158H322', 136, ink)}${line(arm, 66, ink)}${face}</g>`;
+}
+function faceTile(mood, size){
+  return `<svg class="face" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${mascot(mood)}</svg>`;
+}
+function moodOf(st){
+  if(st.left < 0) return ['sad', 'Passou do limite de faltas.'];
+  if(st.left === 0) return ['sad', 'Acabaram as faltas. Agora é ir em todas!'];
+  if(st.status === 'warn') return ['worried', st.left === 1 ? 'Só resta uma falta. Cuidado!' : 'Tá chegando no limite.'];
+  if(st.used === 0) return ['happy', 'Nenhuma falta até agora!'];
+  return ['happy', 'Tá tranquilo por enquanto.'];
+}
+
 function dateWithWeekday(iso){
   return `${WEEKDAY_NAMES[weekdayOf(iso)]}, ${formatDateBR(iso)}`;
 }
@@ -518,7 +558,7 @@ function leftLabel(st){
 
 function renderSubjectsView(){
   if(!state.subjects.length){
-    $('list').innerHTML = `<div class="panel empty"><h2>Nenhuma matéria ainda</h2>
+    $('list').innerHTML = `<div class="panel empty">${faceTile('happy', 112)}<h2>Nenhuma matéria ainda</h2>
       <p>Cadastre cada matéria com os dias de aula e o limite de faltas. O app mostra quantas você ainda pode ter.</p></div>`;
     return;
   }
@@ -542,13 +582,13 @@ function renderSubjectsView(){
 
 function renderDayView(){
   if(!state.subjects.length){
-    $('list').innerHTML = `<div class="panel empty"><h2>Nenhuma matéria ainda</h2>
+    $('list').innerHTML = `<div class="panel empty">${faceTile('happy', 112)}<h2>Nenhuma matéria ainda</h2>
       <p>Cadastre uma na aba Matérias pra marcar presença ou falta por dia.</p></div>`;
     return;
   }
   const { first, last, notStarted } = dayRange();
   if(notStarted){
-    $('list').innerHTML = `<div class="panel empty"><h2>O semestre ainda não começou</h2>
+    $('list').innerHTML = `<div class="panel empty">${faceTile('sleep', 112)}<h2>O semestre ainda não começou</h2>
       <p>A primeira aula é em ${formatDateBR(first)}. A partir desse dia você marca as presenças aqui.</p></div>` + historyHtml();
     return;
   }
@@ -679,11 +719,12 @@ function openDetailSheet(subjectId){
   const s = findSubject(subjectId);
   if(!s) return;
   const st = computeStats(s);
+  const [mood, moodText] = moodOf(st);
   const all = state.records.filter(r => r.subjectId === subjectId).sort((a,b) => b.date.localeCompare(a.date));
   const shown = onlyAbsences ? all.filter(r => r.type === 'falta') : all;
   openSheet(s.name, `
-    <div class="${st.status}"><div class="track" style="margin-top:4px"><div class="fill" style="width:${st.pct}%"></div></div>
-      <p class="caption">${st.used} de ${st.max} faltas usadas, ${Math.abs(st.left)} ${leftLabel(st)}</p></div>
+    <div class="mood ${st.status}">${faceTile(mood, 76)}<div><strong>${moodText}</strong>
+      <div class="track"><div class="fill" style="width:${st.pct}%"></div></div><p class="caption">${st.used} de ${st.max} faltas usadas</p></div></div>
     <span class="label">Histórico</span>
     ${all.length ? `<div class="seg" id="d-filter" style="margin-bottom:12px"><button type="button" class="${onlyAbsences ? '' : 'active'}">Tudo</button><button type="button" class="${onlyAbsences ? 'active' : ''}">Só faltas</button></div>` : ''}
     ${shown.length ? `<div class="panel log" style="padding-top:0">${shown.map(r => recordRow(r, dateWithWeekday(r.date), r.note)).join('')}</div>`
@@ -936,6 +977,8 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden || lastSeen === todayISO()) return;
   lastSeen = todayISO(); currentDay = null; render();
 });
+
+$('brand').innerHTML = `<svg viewBox="92 70 384 400" aria-hidden="true">${mascot('happy')}</svg><span aria-hidden="true">altômetro</span>`;
 
 $('settings-btn').innerHTML = icon('gear', 22);
 $('fab').innerHTML = icon('plus') + 'Nova matéria';
