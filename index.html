@@ -61,6 +61,9 @@
   }
   .tabs button.active{background:var(--ink); color:var(--paper);}
   .seg button.active{background:var(--card); color:var(--ink);}
+  #r-count .seg button.active{background:var(--danger); color:#fff;}
+  #r-count .seg button{white-space:nowrap; padding:0 6px;}
+  #r-count .seg button:last-child{flex:1.8;}
 
   .scroll{
     flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
@@ -97,7 +100,10 @@
   .track{height:7px; border-radius:4px; background:var(--paper2); overflow:hidden; margin:14px 0 7px;}
   .fill{height:100%; border-radius:4px; background:var(--accent);}
   .warn .fill{background:var(--warn);} .danger .fill{background:var(--danger);}
-  .caption{font-size:13px; color:var(--muted);}
+  .caption{font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px;}
+  .calc{background:var(--accent-bg); color:var(--accent-dark); border-radius:12px; padding:12px 14px; margin-top:12px;}
+  .calc strong{display:block; font-size:16px; font-weight:600;}
+  .calc span{display:block; font-size:14px; line-height:1.45; margin-top:3px;}
   .link-btn{background:none; border:none; color:var(--accent-dark); font-size:14px; font-weight:600; min-height:44px; padding:0 8px;}
   #open-reorder{align-self:center; background:var(--paper);  border-radius:12px;}
 
@@ -247,7 +253,7 @@
 <script>
 const STORAGE_KEY = 'faltometro-data';
 const TAB_KEY = 'faltometro-aba';
-const APP_VERSION = 'v7 · 24/12/2026';
+const APP_VERSION = 'v9 · 26/12/2026';
 const WEEKDAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WEEKDAY_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const CLASS_DAYS = [1,2,3,4,5];
@@ -365,14 +371,49 @@ function saveData(){
   catch(e){ showToast('Não consegui salvar. Tente de novo.'); }
 }
 
+// Regra da UnB: presença mínima de 75%, contada em horas-aula.
+// Cada horário semanal soma 15 horas no semestre (24M12 = 4 por semana = 60h), e 25% disso pode ser falta.
+const WEEKS = 15, MAX_ABSENCE = 0.25;
+function workload(slots){
+  const perDay = Object.values(slots || {}).map(l => l.length).filter(Boolean);
+  if(!perDay.length) return null;
+  const hours = perDay.reduce((x,y) => x+y, 0) * WEEKS;
+  return { hours, max: Math.floor(hours * MAX_ABSENCE), day: Math.min(...perDay), biggest: Math.max(...perDay),
+    average: Math.round(hours / WEEKS / perDay.length) };
+}
+// Quantas faltas vale perder esse dia: uma por horário de aula
+function absenceWeight(subject, date){
+  const w = workload(subject.slots);
+  if(!w) return 1;
+  const today = subject.slots[weekdayOf(date)];
+  return today ? today.length : w.average;
+}
+// Faltas de um registro: o dia inteiro, ou menos se a pessoa informou (meia falta)
+function absencesOf(subject, r){
+  const full = absenceWeight(subject, r.date);
+  return r.count ? Math.min(r.count, full) : full;
+}
+// Em dias, de meio em meio. Dia de um horário só não tem metade.
+function daysFor(faltas, day){
+  if(faltas <= 0) return 0;
+  return day > 1 ? Math.floor(faltas / day * 2) / 2 : faltas;
+}
+function daysText(n){
+  if(n === 0.5) return 'meio dia';
+  const whole = Math.floor(n);
+  return `${whole} ${whole === 1 ? 'dia' : 'dias'}${n > whole ? ' e meio' : ''}`;
+}
 function computeStats(subject){
-  const used = state.records.filter(r => r.subjectId === subject.id && r.type === 'falta').length;
-  const max = subject.maxFaltas;
+  const w = workload(subject.slots);
+  const used = state.records.filter(r => r.subjectId === subject.id && r.type === 'falta')
+    .reduce((sum, r) => sum + absencesOf(subject, r), 0);
+  const max = w ? w.max : subject.maxFaltas; // matéria antiga, sem código: vale o limite digitado
   const left = max - used;
+  const days = daysFor(left, w ? w.day : 1);
   let status = 'ok';
-  if(left <= 0) status = 'danger';
-  else if(left <= Math.max(1, Math.ceil(max*0.15))) status = 'warn';
-  return { used, max, left, pct: max > 0 ? Math.min(100, used/max*100) : 0, status };
+  if(days < 1) status = 'danger';
+  else if(days < 2 || left <= Math.ceil(max*0.15)) status = 'warn';
+  return { used, max, left, days, pct: max > 0 ? Math.min(100, used/max*100) : 0, status };
 }
 
 const findSubject = id => state.subjects.find(s => s.id === id);
@@ -381,9 +422,9 @@ const findRecord = (id, date) => state.records.find(r => r.subjectId === id && r
 function removeRecord(subjectId, date){
   state.records = state.records.filter(r => !(r.subjectId === subjectId && r.date === date));
 }
-function upsertRecord(subjectId, date, type, note){
+function upsertRecord(subjectId, date, type, note, count){
   removeRecord(subjectId, date);
-  state.records.push({ id: uid(), subjectId, date, type, note: note || '' });
+  state.records.push({ id: uid(), subjectId, date, type, note: note || '', ...(count ? { count } : {}) });
 }
 
 // primeiro e último dia em que dá pra navegar
@@ -483,8 +524,9 @@ function faceTile(mood, size){
 }
 function moodOf(st){
   if(st.left < 0) return ['sad', 'Passou do limite de faltas.'];
-  if(st.left === 0) return ['sad', 'Acabaram as faltas. Agora é ir em todas!'];
-  if(st.status === 'warn') return ['worried', st.left === 1 ? 'Só resta uma falta. Cuidado!' : 'Tá chegando no limite.'];
+  if(st.days === 0.5) return ['sad', 'Só dá pra perder mais meio dia!'];
+  if(st.days === 0) return ['sad', 'Não dá mais pra faltar. Agora é ir em todas!'];
+  if(st.status === 'warn') return ['worried', st.days < 2 ? `Só dá pra faltar mais ${daysText(st.days)}. Cuidado!` : 'Tá chegando no limite.'];
   if(st.used === 0) return ['happy', 'Nenhuma falta até agora!'];
   return ['happy', 'Tá tranquilo por enquanto.'];
 }
@@ -551,6 +593,17 @@ function scheduleLabel(s){
   });
   return groups.map(g => g.days.join(' · ') + (g.t ? ', ' + g.t : '')).join('<br>');
 }
+function captionHtml(st){
+  const days = st.left < 0 ? '' : st.days === 0 ? 'não dá pra faltar mais' : `dá pra faltar ${daysText(st.days)}`;
+  return `<p class="caption"><span>${st.used} de ${st.max} faltas usadas</span><span>${days}</span></p>`;
+}
+// "Falta" ou "2 faltas", conforme os horários daquele dia
+function recordLabel(r){
+  const s = findSubject(r.subjectId);
+  if(r.type !== 'falta' || absenceWeight(s, r.date) === 1) return typeLabel(r.type);
+  const n = absencesOf(s, r);
+  return n === 1 ? '1 falta' : `${n} faltas`;
+}
 function leftLabel(st){
   if(st.left < 0) return 'acima do limite';
   return st.left === 1 ? 'falta restante' : 'faltas restantes';
@@ -559,7 +612,7 @@ function leftLabel(st){
 function renderSubjectsView(){
   if(!state.subjects.length){
     $('list').innerHTML = `<div class="panel empty">${faceTile('happy', 112)}<h2>Nenhuma matéria ainda</h2>
-      <p>Cadastre cada matéria com os dias de aula e o limite de faltas. O app mostra quantas você ainda pode ter.</p></div>`;
+      <p>Cadastre cada matéria com o código do horário no SIGAA. O app calcula quantas faltas você pode ter.</p></div>`;
     return;
   }
   const end = state.settings.end;
@@ -573,7 +626,7 @@ function renderSubjectsView(){
         <div class="left"><b>${Math.abs(st.left)}</b><span>${leftLabel(st)}</span></div>
       </div>
       <div class="track"><div class="fill" style="width:${st.pct}%"></div></div>
-      <p class="caption">${st.used} de ${st.max} faltas usadas</p>
+      ${captionHtml(st)}
     </button>`;
   }).join('');
   const reorder = state.subjects.length > 1 ? `<button type="button" class="link-btn" id="open-reorder">Reordenar matérias</button>` : '';
@@ -610,7 +663,7 @@ function renderDayView(){
     const time = dayTimeLabel(s, weekday);
     const info = `<span class="info">${time ? `<span class="time">${time}</span>` : ''}<span class="name">${escapeHtml(s.name)}</span>${rec && rec.note ? `<span class="note">${escapeHtml(rec.note)}</span>` : ''}</span>`;
     if(rec) return `<button type="button" class="drow ${rec.type}" data-edit="${s.id}" data-date="${currentDay}">${info}
-      <span class="status">${icon({ falta:'x', semaula:'minus' }[rec.type] || 'check', 18)}${typeLabel(rec.type)}</span></button>`;
+      <span class="status">${icon({ falta:'x', semaula:'minus' }[rec.type] || 'check', 18)}${recordLabel(rec)}</span></button>`;
     return `<div class="drow open">${info}<div class="mark">${Object.keys(TYPES).map(t => `<button type="button" data-mark="${s.id}" data-type="${t}">${TYPES[t]}</button>`).join('')}</div></div>`;
   }).join('') || `<p class="panel none">Nenhuma matéria com aula nesse dia.</p>`;
 
@@ -626,7 +679,7 @@ function renderDayView(){
 
 function recordRow(r, main, note){
   return `<button type="button" class="hrow" data-edit="${r.subjectId}" data-date="${r.date}">
-    <span class="tag ${r.type}">${typeLabel(r.type)}</span>
+    <span class="tag ${r.type}">${recordLabel(r)}</span>
     <span class="txt">${main}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>${icon('right', 16)}</button>`;
 }
 function historyHtml(){
@@ -684,11 +737,15 @@ function openRecordSheet(subjectId, date, onDone, pickDate){
   const finish = onDone || closeSheet;
   const rec = findRecord(subjectId, date);
   let type = rec ? rec.type : '';
+  const full = absenceWeight(s, date);
+  let count = rec && rec.type === 'falta' ? absencesOf(s, rec) : full;
   openSheet(s.name, `
     ${pickDate ? `<span class="label">Dia</span>${pickField({ type:'date', id:'r-date', value:date, format:'long', label:'Dia', max:todayISO() })}
       ${rec ? '<p class="hint">Esse dia já tem registro. Salvar vai alterar o que está lá.</p>' : ''}
       <span class="label">Como foi?</span>` : `<span class="label">${formatDateLongBR(date)}</span>`}
     <div class="choice">${Object.keys(TYPES).map(t => `<button type="button" data-type="${t}" class="${t === type ? 'active' : ''}" aria-pressed="${t === type}">${typeLabel(t)}</button>`).join('')}</div>
+    ${full > 1 ? `<div id="r-count" class="${type === 'falta' ? '' : 'hidden'}"><span class="label">Quantas faltas contaram?</span>
+      <div class="seg">${Array.from({ length:full }, (_, i) => i+1).map(n => `<button type="button" data-n="${n}" class="${n === count ? 'active' : ''}" aria-pressed="${n === count}">${n}${n === full ? ' (dia todo)' : ''}</button>`).join('')}</div></div>` : ''}
     <label class="label" for="r-note">Observação (opcional)</label>
     <input class="text" type="text" id="r-note" value="${escapeHtml(rec && rec.note || '')}" placeholder="atestado, paralisação..." autocomplete="off">
     ${rec ? '<button type="button" class="btn danger-link" id="r-remove">Remover registro desse dia</button>' : ''}`,
@@ -697,8 +754,16 @@ function openRecordSheet(subjectId, date, onDone, pickDate){
   const choices = $('sheet').querySelectorAll('.choice button');
   choices.forEach(b => b.onclick = () => {
     type = b.dataset.type;
+    if(full > 1) $('r-count').classList.toggle('hidden', type !== 'falta');
     choices.forEach(c => { c.classList.toggle('active', c === b); c.setAttribute('aria-pressed', c === b); });
   });
+  if(full > 1){
+    const nums = $('r-count').querySelectorAll('button');
+    nums.forEach(b => b.onclick = () => {
+      count = +b.dataset.n;
+      nums.forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+    });
+  }
   if(pickDate) $('r-date').onchange = e => {
     const v = e.target.value;
     const bad = !v ? 'Escolha uma data.' : v > todayISO() ? 'Esse dia ainda não chegou.' : isNonClassDay(v) ? nonClassReason(v) : '';
@@ -708,7 +773,7 @@ function openRecordSheet(subjectId, date, onDone, pickDate){
   $('r-cancel').onclick = finish;
   $('r-save').onclick = () => {
     if(!type){ showToast('Escolha uma das opções.'); return; }
-    upsertRecord(subjectId, date, type, $('r-note').value.trim());
+    upsertRecord(subjectId, date, type, $('r-note').value.trim(), type === 'falta' && count < full ? count : 0);
     saveData(); render(); finish();
   };
   if(rec) $('r-remove').onclick = () => { removeRecord(subjectId, date); saveData(); render(); finish(); };
@@ -724,7 +789,7 @@ function openDetailSheet(subjectId){
   const shown = onlyAbsences ? all.filter(r => r.type === 'falta') : all;
   openSheet(s.name, `
     <div class="mood ${st.status}">${faceTile(mood, 76)}<div><strong>${moodText}</strong>
-      <div class="track"><div class="fill" style="width:${st.pct}%"></div></div><p class="caption">${st.used} de ${st.max} faltas usadas</p></div></div>
+      <div class="track"><div class="fill" style="width:${st.pct}%"></div></div>${captionHtml(st)}</div></div>
     <span class="label">Histórico</span>
     ${all.length ? `<div class="seg" id="d-filter" style="margin-bottom:12px"><button type="button" class="${onlyAbsences ? '' : 'active'}">Tudo</button><button type="button" class="${onlyAbsences ? 'active' : ''}">Só faltas</button></div>` : ''}
     ${shown.length ? `<div class="panel log" style="padding-top:0">${shown.map(r => recordRow(r, dateWithWeekday(r.date), r.note)).join('')}</div>`
@@ -747,11 +812,10 @@ function openSubjectForm(s){
   openSheet(s ? 'Editar matéria' : 'Nova matéria', `
     <label class="label" for="f-name">Nome da matéria</label>
     <input class="text" type="text" id="f-name" value="${escapeHtml(s ? s.name : '')}" placeholder="Autômatos" autocomplete="off">
-    <label class="label" for="f-max">Quantas faltas você pode ter?</label>
-    <input class="text" type="number" inputmode="numeric" id="f-max" min="1" value="${s ? s.maxFaltas : ''}" placeholder="11">
     <label class="label" for="f-code">Código do horário no SIGAA</label>
     <input class="text" type="text" id="f-code" value="${codeOf(slots)}" placeholder="24M12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
     <p class="hint" id="f-msg"></p>
+    <div class="calc hidden" id="f-calc"></div>
     <span class="label">Ou monte pelos dias</span>
     <div class="group" id="f-grid"></div>
     ${s ? '<button type="button" class="btn danger-link" id="f-delete">Excluir matéria</button>' : ''}`,
@@ -762,7 +826,14 @@ function openSubjectForm(s){
   const message = (text, bad) => { $('f-msg').textContent = text; $('f-msg').classList.toggle('bad', !!bad); };
   const help = () => message('Se tiver mais de um, separe com espaço: 24M12 6T45.');
 
+  function drawCalc(){
+    const w = workload(slots), n = w && daysFor(w.max, w.day);
+    $('f-calc').classList.toggle('hidden', !w);
+    if(w) $('f-calc').innerHTML = `<strong>Você pode ter ${w.max} faltas</strong>
+      <span>São ${w.hours} horas no semestre, com 75% de presença. Cada dia vale ${w.day === w.biggest ? w.day : `de ${w.day} a ${w.biggest}`} ${w.biggest === 1 ? 'falta' : 'faltas'}, então dá pra faltar ${w.day === w.biggest ? '' : 'até '}${daysText(n)}.</span>`;
+  }
   function drawGrid(){
+    drawCalc();
     grid.innerHTML = CLASS_DAYS.map(d => {
       const has = slots[d] || d in legacy, open = openDay === d;
       const label = slots[d] ? slotsLabel(slots[d]) : legacy[d] || '';
@@ -801,11 +872,11 @@ function openSubjectForm(s){
 
   $('f-cancel').onclick = finish;
   $('f-save').onclick = () => {
-    const name = $('f-name').value.trim(), maxFaltas = parseInt($('f-max').value, 10), res = parseCode(code.value);
+    const name = $('f-name').value.trim(), res = parseCode(code.value);
     if(!name){ showToast('Digite o nome da matéria.'); $('f-name').focus(); return; }
-    if(!(maxFaltas > 0)){ showToast('Informe o limite de faltas.'); $('f-max').focus(); return; }
     if(res.error){ message(res.error, true); showToast('Confira o código do horário.'); code.focus(); return; }
-    const data = { name, maxFaltas, slots, days:[], times:{} };
+    if(!workload(slots) && !(s && s.maxFaltas)){ showToast('Informe o horário da matéria.'); code.focus(); return; }
+    const data = { name, slots, days:[], times:{} };
     CLASS_DAYS.forEach(d => {
       if(!slots[d] && !(d in legacy)) return;
       data.days.push(d);
